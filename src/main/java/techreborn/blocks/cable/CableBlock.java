@@ -66,6 +66,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -106,12 +107,32 @@ public class CableBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
 
 	public final TRContent.Cables type;
 
+	private final WeatherState age;
+
 	public CableBlock(TRContent.Cables type, String name) {
+		this(type, name, WeatherState.UNAFFECTED);
+	}
+
+	public CableBlock(TRContent.Cables type, String name, WeatherState age) {
 		super(TRBlockSettings.cable(name));
 		this.type = type;
+		this.age = age;
 		registerDefaultState(this.getStateDefinition().any().setValue(EAST, false).setValue(WEST, false).setValue(NORTH, false)
 				.setValue(SOUTH, false).setValue(UP, false).setValue(DOWN, false).setValue(WATERLOGGED, false).setValue(COVERED, false));
 		BlockWrenchEventHandler.wrenchableBlocks.add(this);
+	}
+
+	public WeatherState getAge() {
+		return age;
+	}
+
+	public boolean isOxidized() {
+		return age == WeatherState.OXIDIZED;
+	}
+
+	@Override
+	public boolean shouldChangedStateKeepBlockEntity(BlockState oldState) {
+		return oldState.getBlock() instanceof CableBlock cable && cable.type == type;
 	}
 
 	// BlockWithEntity

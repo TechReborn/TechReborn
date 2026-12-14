@@ -45,6 +45,7 @@ import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -79,6 +80,7 @@ import techreborn.blockentity.machine.tier3.MatterFabricatorBlockEntity;
 import techreborn.blockentity.storage.energy.AdjustableSUBlockEntity;
 import techreborn.blocks.GenericMachineBlock;
 import techreborn.blocks.cable.CableBlock;
+import techreborn.blocks.cable.WeatheringCableBlock;
 import techreborn.blocks.generator.BlockFusionCoil;
 import techreborn.blocks.generator.BlockFusionControlComputer;
 import techreborn.blocks.generator.BlockSolarPanel;
@@ -490,12 +492,12 @@ public class TRContent {
 	}
 
 	public enum Cables implements BlockInfo {
-		COPPER(128, 12.0, true, RcEnergyTier.MEDIUM),
+		COPPER(128, 12.0, true, RcEnergyTier.MEDIUM, true),
 		TIN(32, 12.0, true, RcEnergyTier.LOW),
 		GOLD(512, 12.0, true, RcEnergyTier.HIGH),
 		HV(2048, 12.0, true, RcEnergyTier.EXTREME),
 		GLASSFIBER(8192, 12.0, false, RcEnergyTier.INSANE),
-		INSULATED_COPPER(128, 10.0, false, RcEnergyTier.MEDIUM),
+		INSULATED_COPPER(128, 10.0, false, RcEnergyTier.MEDIUM, true),
 		INSULATED_GOLD(512, 10.0, false, RcEnergyTier.HIGH),
 		INSULATED_HV(2048, 10.0, false, RcEnergyTier.EXTREME),
 		SUPERCONDUCTOR(Integer.MAX_VALUE / 4, 10.0, false, RcEnergyTier.INFINITE);
@@ -503,6 +505,8 @@ public class TRContent {
 
 		public final String name;
 		public final CableBlock block;
+		private final List<CableBlock> blocks;
+		public final @Nullable WeatheringCopperCollection<CableBlock> variants;
 
 		/**
 		 * @deprecated Use {@link #getTransferRate()} instead to respect the config dynamically.
@@ -517,6 +521,10 @@ public class TRContent {
 
 
 		Cables(int transferRate, double cableThickness, boolean canKill, RcEnergyTier tier) {
+			this(transferRate, cableThickness, canKill, tier, false);
+		}
+
+		Cables(int transferRate, double cableThickness, boolean canKill, RcEnergyTier tier, boolean oxidizable) {
 			name = this.toString().toLowerCase(Locale.ROOT);
 			this.transferRate = transferRate;
 			this.defaultTransferRate = transferRate;
@@ -524,8 +532,26 @@ public class TRContent {
 			this.canKill = canKill;
 			this.defaultCanKill = canKill;
 			this.tier = tier;
-			this.block = new CableBlock(this, name + "_cable");
-			InitUtils.setup(block, name + "_cable");
+			if (oxidizable) {
+				var variantsByName = WeatheringCopperCollection.PREFIXES.map(prefix -> name + "_" + prefix + "cable");
+				variants = variantsByName.apply(
+					ids -> WeatheringCopperCollection.zipMap(ids, WeatheringCopperCollection.STATES,
+						(id, age) -> InitUtils.setup(new WeatheringCableBlock(this, id, age), id)),
+					ids -> WeatheringCopperCollection.zipMap(ids, WeatheringCopperCollection.STATES,
+						(id, age) -> InitUtils.setup(new CableBlock(this, id, age), id))
+				);
+				block = variants.weathering().unaffected();
+				blocks = variants.asList();
+			} else {
+				variants = null;
+				String id = name + "_cable";
+				block = InitUtils.setup(new CableBlock(this, id), id);
+				blocks = List.of(block);
+			}
+		}
+
+		public static Stream<CableBlock> blockStream() {
+			return Arrays.stream(values()).flatMap(cable -> cable.blocks.stream());
 		}
 
 		@Override

@@ -95,8 +95,8 @@ class BlockLootTableProvider extends FabricBlockLootSubProvider {
 			dropSelf(it.getStairsBlock())
 			dropSelf(it.getWallBlock())
 		}
-		TRContent.Cables.values().each {
-			dropSelf(it.block)
+		TRContent.Cables.blockStream().forEach {
+			dropSelf(it)
 		}
 		TRContent.Machine.values().each {
 			dropSelf(it.block)

@@ -25,10 +25,14 @@
 package techreborn.test.client;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopper;
 import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
+import techreborn.blockentity.cable.CableBlockEntity;
 import techreborn.blockentity.generator.basic.SolidFuelGeneratorBlockEntity;
 import techreborn.init.TRContent;
 
@@ -40,6 +44,39 @@ final class EnergyNetworkTests {
 		testCableChain(test);
 		testCreativeSolarWithMultipleReceivers(test);
 		testDisconnectedMachine(test);
+		testOxidizedCable(test);
+	}
+
+	private static void testOxidizedCable(ClientTestHarness test) {
+		test.resetTestState();
+		BlockPos middle = ClientTestHarness.INTERACTION_POS;
+		Block exposed = WeatheringCopper.getNext(TRContent.Cables.INSULATED_COPPER.block).orElseThrow();
+		Block weathered = WeatheringCopper.getNext(exposed).orElseThrow();
+		Block oxidized = WeatheringCopper.getNext(weathered).orElseThrow();
+		Block waxed = HoneycombItem.getWaxed(oxidized.defaultBlockState()).orElseThrow().getBlock();
+		test.setBlock(middle.north(), TRContent.Cables.COPPER.block);
+		test.setBlock(middle, oxidized);
+		test.setBlock(middle.south(), TRContent.Cables.COPPER.block);
+		long sourceEnergy = 90;
+		long trappedEnergy = 30;
+		test.onServer(server -> {
+			ClientTestHarness.requireBlockEntity(server, middle.north(), CableBlockEntity.class).setEnergy(sourceEnergy);
+			ClientTestHarness.requireBlockEntity(server, middle, CableBlockEntity.class).setEnergy(trappedEnergy);
+		});
+
+		test.useBlockWithItem(middle, new ItemStack(Items.HONEYCOMB));
+		test.assertServer(server -> ClientTestHarness.level(server).getBlockState(middle).is(waxed),
+			"Honeycomb did not wax the oxidized cable");
+		test.useBlockWithItem(middle, new ItemStack(Items.IRON_AXE));
+		test.assertServer(server -> ClientTestHarness.level(server).getBlockState(middle).is(oxidized),
+			"The first axe use did not remove the wax");
+		test.assertServer(server -> ClientTestHarness.requireBlockEntity(server, middle.south(), CableBlockEntity.class).getEnergy() == 0,
+			"Energy crossed a fully oxidized cable");
+
+		test.useBlockWithHeldItem(middle);
+		long energyPerCable = (sourceEnergy + trappedEnergy) / 3;
+		test.waitForServer(server -> ClientTestHarness.requireBlockEntity(server, middle.south(), CableBlockEntity.class).getEnergy() == energyPerCable,
+			20, "Scraping the cable did not redistribute all stored energy across the three cables");
 	}
 
 	private static void testCableChain(ClientTestHarness test) {

@@ -24,6 +24,7 @@
 
 package techreborn.events;
 
+import net.fabricmc.fabric.api.registry.OxidizableBlocksRegistry;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -90,7 +91,13 @@ public class ModRegistry {
 		Arrays.stream(StorageUnit.values()).forEach(value -> RebornRegistry.registerBlock(value.block, settings(value.block)));
 		Arrays.stream(StorageUnit.values()).map(StorageUnit::getUpgrader).filter(Optional::isPresent).forEach(value -> RebornRegistry.registerItem(value.get()));
 		Arrays.stream(TankUnit.values()).forEach(value -> RebornRegistry.registerBlock(value.block, settings(value.block)));
-		Arrays.stream(Cables.values()).forEach(value -> RebornRegistry.registerBlock(value.block, settings(value.block)));
+		Cables.blockStream().forEach(block -> RebornRegistry.registerBlock(block, settings(block)));
+		for (Cables cable : Cables.values()) {
+			if (cable.variants != null) {
+				cable.variants.weathering().progressMapping(OxidizableBlocksRegistry::registerNextStage);
+				cable.variants.zipUnwaxedWaxed(OxidizableBlocksRegistry::registerWaxable);
+			}
+		}
 		Arrays.stream(Machine.values()).forEach(value -> RebornRegistry.registerBlock(value.block, settings(value.block)));
 
 		// Misc. blocks

@@ -114,7 +114,7 @@ class CableTickManager {
 
 			for (Direction direction : Direction.values()) {
 				if (current.getAdjacentBlockEntity(direction) instanceof CableBlockEntity adjCable && current.getCableType().getTransferRate() == adjCable.getCableType().getTransferRate()) {
-					if (shouldTickCable(adjCable)) {
+					if (!adjCable.isOxidized() && shouldTickCable(adjCable)) {
 						bfsQueue.add(adjCable);
 						adjCable.lastTick = tickCounter;
 						cableList.add(adjCable);

@@ -68,15 +68,13 @@ public class CableBlockEntity extends BlockEntity
 		}
 
 		@Override
-		public long getMaxInsert(Direction side) {
-			if (allowTransfer(side)) return getCableType().getTransferRate();
-			else return 0;
+		public long getMaxInsert(@Nullable Direction side) {
+			return allowTransfer(side) ? getCableType().getTransferRate() : 0;
 		}
 
 		@Override
-		public long getMaxExtract(Direction side) {
-			if (allowTransfer(side)) return getCableType().getTransferRate();
-			else return 0;
+		public long getMaxExtract(@Nullable Direction side) {
+			return allowTransfer(side) ? getCableType().getTransferRate() : 0;
 		}
 	};
 	private TRContent.Cables cableType = null;
@@ -125,7 +123,15 @@ public class CableBlockEntity extends BlockEntity
 		return TRContent.Cables.COPPER;
 	}
 
-	private boolean allowTransfer(Direction side) {
+	boolean isOxidized() {
+		return ((CableBlock) getBlockState().getBlock()).isOxidized();
+	}
+
+	private boolean allowTransfer(@Nullable Direction side) {
+		if (isOxidized()) {
+			return false;
+		}
+
 		if (side == null) {
 			return true;
 		}
@@ -168,13 +174,7 @@ public class CableBlockEntity extends BlockEntity
 		return getAdjacentCache(direction).getBlockEntity();
 	}
 
-	void appendTargets(List<OfferedEnergyStorage> targetStorages) {
-		ServerLevel serverWorld = (ServerLevel) level;
-		if (serverWorld == null) {
-			return;
-		}
-
-		// Update our targets if necessary.
+	private void updateConnections() {
 		if (targets == null) {
 			BlockState newBlockState = getBlockState();
 
@@ -197,8 +197,12 @@ public class CableBlockEntity extends BlockEntity
 				newBlockState = newBlockState.setValue(CableBlock.PROPERTY_MAP.get(direction), foundSomething);
 			}
 
-			serverWorld.setBlockAndUpdate(getBlockPos(), newBlockState);
+			level.setBlockAndUpdate(getBlockPos(), newBlockState);
 		}
+	}
+
+	void appendTargets(List<OfferedEnergyStorage> targetStorages) {
+		updateConnections();
 
 		// Fill the list.
 		for (CableTarget target : targets) {
@@ -257,7 +261,11 @@ public class CableBlockEntity extends BlockEntity
 			return;
 		}
 
-		CableTickManager.handleCableTick(this);
+		if (isOxidized()) {
+			updateConnections();
+		} else {
+			CableTickManager.handleCableTick(this);
+		}
 	}
 
 	// IListInfoProvider
@@ -267,7 +275,7 @@ public class CableBlockEntity extends BlockEntity
 			Component.translatable("techreborn.tooltip.transferRate")
 				.withStyle(ChatFormatting.GRAY)
 				.append(": ")
-				.append(PowerSystem.getLocalizedPower(getCableType().getTransferRate()))
+				.append(PowerSystem.getLocalizedPower(isOxidized() ? 0 : getCableType().getTransferRate()))
 				.withStyle(ChatFormatting.GOLD)
 				.append("/t")
 		);
@@ -290,7 +298,7 @@ public class CableBlockEntity extends BlockEntity
 	// IToolDrop
 	@Override
 	public ItemStack getToolDrop(Player playerIn) {
-		return new ItemStack(getCableType().block);
+		return new ItemStack(getBlockState().getBlock());
 	}
 
 	@Override

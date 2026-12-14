@@ -163,7 +163,7 @@ public class TRItemGroup {
 			entries.accept(machineBlock.frame);
 			entries.accept(machineBlock.casing);
 		}
-		addContent(TRContent.Cables.values(), entries);
+		TRContent.Cables.blockStream().forEach(entries::accept);
 		addContent(TRContent.Machine.values(), entries);
 		addContent(TRContent.SolarPanels.values(), entries);
 		entries.accept(TRContent.COMPUTER_CUBE);

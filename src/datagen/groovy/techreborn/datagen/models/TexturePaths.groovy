@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.resources.model.sprite.Material
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.item.Item
 import net.minecraft.resources.Identifier
 import techreborn.TechReborn
@@ -167,7 +168,16 @@ class TexturePaths {
 		add SolarPanels, { "machines/generators/${it.name}_solar_panel" }
 		add MachineBlocks, { "machines/structure/${it.name}_machine" }
 		add ModFluids, { "fluids/${it.name}" }
-		add Cables, { "cables/${it.name}_cable" }
+		for (Cables cable in Cables.values()) {
+			def variants = cable.variants
+			if (variants == null) {
+				add cable.block, "cables/${cable.name}_cable"
+			} else {
+				variants.weathering().forEach { block ->
+					add block, "cables/${BuiltInRegistries.BLOCK.getKey(block).path}"
+				}
+			}
+		}
 		add NuclearReactorComponents, { "part/nuclear/$it.name" }
 		add List.of(
 			Machine.NUCLEAR_REACTOR,

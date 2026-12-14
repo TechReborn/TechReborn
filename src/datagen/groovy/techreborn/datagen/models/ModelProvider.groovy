@@ -364,17 +364,30 @@ class ModelProvider extends FabricModelProvider {
 			TemplateModel.FLUID.upload(info.block)
 			TemplateState.SINGLE.upload(info.block)
 		}
-		def toCable = { BlockInfo info ->
-			Identifier core = TemplateModel.CABLE_CORE.upload(info.block)
-			Identifier side = TemplateModel.CABLE_SIDE.upload(info.block)
-			TemplateState.CABLE.apply(core, side).upload(info.block)
-			generator.registerSimpleFlatItemModel(info.asItem())
+		def uploadCable = { Cables cable, TemplateModel.Uploadable<Block> coreTemplate, TemplateModel.Uploadable<Block> sideTemplate ->
+			def upload = { Block block, Block waxed ->
+				Identifier core = coreTemplate.upload(block)
+				Identifier side = sideTemplate.upload(block)
+				StateModel state = TemplateState.CABLE.apply(core, side)
+				state.upload(block)
+				generator.registerSimpleFlatItemModel(block.asItem())
+				if (waxed != null) {
+					state.upload(waxed)
+					generator.itemModelOutput.copy(block.asItem(), waxed.asItem())
+				}
+			}
+			def variants = cable.variants
+			if (variants == null) {
+				upload(cable.block, null)
+			} else {
+				variants.zipUnwaxedWaxed(upload)
+			}
 		}
-		def toThickCable = { BlockInfo info ->
-			Identifier core = TemplateModel.CABLE_THICK_CORE.upload(info.block)
-			Identifier side = TemplateModel.CABLE_THICK_SIDE.upload(info.block)
-			TemplateState.CABLE.apply(core, side).upload(info.block)
-			generator.registerSimpleFlatItemModel(info.asItem())
+		def toCable = { Cables cable ->
+			uploadCable(cable, TemplateModel.CABLE_CORE, TemplateModel.CABLE_SIDE)
+		}
+		def toThickCable = { Cables cable ->
+			uploadCable(cable, TemplateModel.CABLE_THICK_CORE, TemplateModel.CABLE_THICK_SIDE)
 		}
 		def toNuclearReactor = { BlockInfo info ->
 			Pair<Identifier, Identifier> pair = TemplateModel.ACTIVE.upload(
