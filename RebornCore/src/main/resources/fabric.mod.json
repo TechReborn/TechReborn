@@ -29,7 +29,7 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"fabric-api": ">=0.167.1+26.4",
+		"fabric-api": ">=0.169.0+26.4",
 		"team_reborn_energy": ">=5.0.0",
 		"minecraft": ">=26.4-pre.1 <26.5"
 	},

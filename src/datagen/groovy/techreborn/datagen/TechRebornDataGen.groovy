@@ -60,6 +60,7 @@ import techreborn.datagen.recipes.machine.vacuum_freezer.VacuumFreezerRecipesPro
 import techreborn.datagen.recipes.machine.wire_mill.WireMillRecipesProvider
 import techreborn.datagen.recipes.smelting.SmeltingRecipesProvider
 import techreborn.datagen.tags.TRBlockTagProvider
+import techreborn.datagen.tags.TRFluidTagProvider
 import techreborn.datagen.tags.TRItemTagProvider
 import techreborn.datagen.tags.TRPointOfInterestTagProvider
 import techreborn.datagen.dynamic.TRDynamicContent
@@ -76,6 +77,7 @@ class TechRebornDataGen implements ModInitializer, DataGeneratorEntrypoint {
 	void onInitializeDataGenerator(FabricDataGenerator fabricDataGenerator) {
 		def pack = fabricDataGenerator.createPack()
 
+		addProvider(pack, TRFluidTagProvider::new)
 		addProvider(pack, TRItemTagProvider::new)
 		addProvider(pack, TRPointOfInterestTagProvider::new)
 

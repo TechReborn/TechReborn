@@ -25,13 +25,16 @@
 package reborncore.common.fluid;
 
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.block.v1.fluid.FabricFluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -39,8 +42,8 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 
 public class RebornFluid extends FlowingFluid {
 
@@ -48,13 +51,37 @@ public class RebornFluid extends FlowingFluid {
 	private final Supplier<RebornFluidBlock> fluidBlockSupplier;
 
 	public RebornFluid(FluidSettings fluidSettings, Supplier<RebornFluidBlock> fluidBlockSupplier, ResourceKey<Item> bucketId) {
-		super(Fluid.Properties.of().bucketItem(bucketId).soundEvent(SoundEvents.BUCKET_FILL).explosionResistance(100F));
+		super(fluidSettings.getBehavior().properties()
+			.bucketItem(bucketId).soundEvent(SoundEvents.BUCKET_FILL).explosionResistance(100F));
 		this.fluidSettings = fluidSettings;
 		this.fluidBlockSupplier = fluidBlockSupplier;
 	}
 
 	public FluidSettings getFluidSettings() {
 		return fluidSettings;
+	}
+
+	@Override
+	public double getFlowScale(Level level) {
+		return fluidSettings.getBehavior().flowScale;
+	}
+
+	@Override
+	public boolean handleEntityTravelInFluid(LivingEntity entity, Vec3 input, double baseGravity, boolean isFalling, double oldY) {
+		FluidBehavior behavior = fluidSettings.getBehavior();
+		if (behavior == FluidBehavior.DEFAULT) {
+			return super.handleEntityTravelInFluid(entity, input, baseGravity, isFalling, oldY);
+		}
+		if (behavior == FluidBehavior.GAS) {
+			// Vanilla applies a swimming impulse instead of a ground jump in deep fluids.
+			if (entity.onGround() && entity.isJumping() && entity.isFluidDeepEnoughToSwim(builtInRegistryHolder().key())) {
+				entity.jumpFromGround();
+			}
+			entity.travelInAir(input);
+		} else {
+			FabricFluid.travelLikeInWater(entity, this, input, baseGravity, isFalling, oldY);
+		}
+		return true;
 	}
 
 	@Override

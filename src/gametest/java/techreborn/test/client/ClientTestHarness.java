@@ -39,6 +39,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -395,6 +396,12 @@ final class ClientTestHarness {
 			context.waitTick();
 		}
 		throw new AssertionError(failureMessage + " after " + timeout + " client ticks");
+	}
+
+	void assertLevelRenderState(Predicate<LevelRenderState> condition, String failureMessage) {
+		if (!context.computeOnClient(client -> condition.test(client.gameRenderer.gameRenderState().levelRenderState))) {
+			throw new AssertionError(failureMessage);
+		}
 	}
 
 	void assertServer(Predicate<MinecraftServer> condition, String failureMessage) {

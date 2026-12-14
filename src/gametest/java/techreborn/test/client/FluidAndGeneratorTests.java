@@ -27,12 +27,18 @@ package techreborn.test.client;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import techreborn.blockentity.generator.BaseFluidGeneratorBlockEntity;
 import techreborn.blockentity.machine.tier2.PumpBlockEntity;
 import techreborn.blockentity.storage.fluid.TankUnitBaseBlockEntity;
+import techreborn.init.ModFluids;
 import techreborn.init.TRContent;
 
 final class FluidAndGeneratorTests {
@@ -49,14 +55,89 @@ final class FluidAndGeneratorTests {
 	}
 
 	static void run(ClientTestHarness test) {
+		testFluidVisibility(test);
+		testOilAndCompressedAir(test);
+		testItemsFloatInOil(test);
 		testTankCellInteractions(test);
 		testPumpCollectsSourceFluid(test);
 		testFluidGeneratorLifecycle(test);
 		testGeneratorRejectsWrongFluid(test);
 	}
 
+	private static void testFluidVisibility(ClientTestHarness test) {
+		test.resetTestState();
+		BlockPos feet = ClientTestHarness.PLAYER_POS;
+		BlockPos target = feet.east(4).above();
+		test.setBlock(target, Blocks.GOLD_BLOCK);
+		for (ModFluids fluid : List.of(ModFluids.OIL, ModFluids.CARBON, ModFluids.DIESEL,
+				ModFluids.ELECTROLYZED_WATER, ModFluids.COMPRESSED_AIR)) {
+			test.setBlock(feet, fluid.getBlock());
+			test.setBlock(feet.above(), fluid.getBlock());
+			test.screenshot(target, "fluid-visibility-" + fluid.getName());
+			test.assertLevelRenderState(state -> {
+				var overlay = state.playerRenderState.waterOverlay;
+				return overlay != null && ARGB.transparent(overlay.color()) == fluid.getFluid().getFluidSettings().getFogColor();
+			}, "Wrong submerged overlay in " + fluid);
+			if (fluid == ModFluids.OIL) {
+				test.assertLevelRenderState(state -> state.cameraRenderState.fogData.environmentalEnd <= 2,
+					"Oil should obscure blocks more than two blocks away");
+			}
+		}
+
+		test.setBlock(feet.above(), Blocks.AIR);
+		test.waitTicks(3);
+		test.assertLevelRenderState(state -> state.playerRenderState.waterOverlay == null,
+			"Fluid overlay remained above the surface");
+	}
+
+	private static void testOilAndCompressedAir(ClientTestHarness test) {
+		test.resetTestState();
+		test.runCommand("gamemode survival @a");
+		BlockPos pos = ClientTestHarness.PLAYER_POS;
+		test.setBlock(pos, ModFluids.OIL.getBlock());
+		test.setBlock(pos.above(), ModFluids.OIL.getBlock());
+		test.waitForServer(server -> {
+			var player = server.getPlayerList().getPlayers().getFirst();
+			return player.isEyeInFluid(ModFluids.OIL.getFluid().builtInRegistryHolder().key())
+				&& player.getAirSupply() < player.getMaxAirSupply();
+		}, 20, "Submerged player did not lose air in oil");
+		test.assertServer(server -> {
+			var player = server.getPlayerList().getPlayers().getFirst();
+			return player.isInFloatableFluid() && !player.isInSwimmableLiquid();
+		}, "Oil should support floating without sprint swimming");
+
+		test.setBlock(pos, ModFluids.COMPRESSED_AIR.getBlock());
+		test.setBlock(pos.above(), ModFluids.COMPRESSED_AIR.getBlock());
+		test.waitForServer(server -> {
+			var player = server.getPlayerList().getPlayers().getFirst();
+			return player.isEyeInFluid(ModFluids.COMPRESSED_AIR.getFluid().builtInRegistryHolder().key())
+				&& player.getAirSupply() == player.getMaxAirSupply();
+		}, 20, "Player did not recover air in compressed air");
+		test.waitTicks(3);
+		test.jumpWithInput();
+		test.assertServer(server -> server.getPlayerList().getPlayers().getFirst().getY() > pos.getY() + 1,
+			"Player could not jump a block high in compressed air");
+		test.waitForServer(server -> server.getPlayerList().getPlayers().getFirst().onGround(), 30,
+			"Player did not land in compressed air");
+	}
+
+	private static void testItemsFloatInOil(ClientTestHarness test) {
+		test.resetTestState();
+		BlockPos pos = MACHINE_POS.east(2);
+		test.setBlock(pos, ModFluids.OIL.getBlock());
+		double startY = pos.getY() + 0.25;
+		test.onServer(server -> {
+			var level = ClientTestHarness.level(server);
+			level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, startY, pos.getZ() + 0.5,
+				new ItemStack(Items.IRON_INGOT), 0, 0, 0));
+		});
+		test.waitForServer(server -> !ClientTestHarness.level(server).getEntitiesOfClass(ItemEntity.class,
+			new AABB(pos), item -> item.getItem().is(Items.IRON_INGOT) && item.getY() > startY).isEmpty(),
+			20, "Submerged iron ingot did not rise in oil");
+	}
+
 	private static void testTankCellInteractions(ClientTestHarness test) {
-		test.clearTestArea();
+		test.resetTestState();
 		test.placeWithInput(MACHINE_POS, TRContent.TankUnit.BASIC.block);
 		test.useBlockWithItem(MACHINE_POS, TRContent.Cells.WATER.getStack());
 		test.assertServer(server -> {

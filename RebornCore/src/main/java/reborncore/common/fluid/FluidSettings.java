@@ -28,6 +28,8 @@ import net.minecraft.resources.Identifier;
 
 public class FluidSettings {
 
+	private final FluidBehavior behavior;
+	private final int fogColor;
 	private Identifier flowingTexture = Identifier.parse("reborncore:nope");
 	private Identifier stillTexture = Identifier.parse("reborncore:nope");
 
@@ -49,11 +51,26 @@ public class FluidSettings {
 		return stillTexture;
 	}
 
-	private FluidSettings() {
+	private FluidSettings(FluidBehavior behavior, int fogColor) {
+		this.behavior = behavior;
+		this.fogColor = fogColor;
+	}
+
+	public FluidBehavior getBehavior() {
+		return behavior;
+	}
+
+	public int getFogColor() {
+		return fogColor;
+	}
+
+	/** Creates a fluid with the given interactions and RGB color for submerged cameras. */
+	public static FluidSettings create(FluidBehavior behavior, int fogColor) {
+		return new FluidSettings(behavior, fogColor);
 	}
 
 	public static FluidSettings create() {
-		return new FluidSettings();
+		return create(FluidBehavior.DEFAULT, 0);
 	}
 
 }
