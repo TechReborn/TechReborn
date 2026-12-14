@@ -27,20 +27,17 @@ package techreborn.blockentity.machine.multiblock;
 import reborncore.common.screen.builder.SyncedObjectTypes;
 
 import reborncore.common.blockentity.MultiblockWriter;
-import reborncore.common.multiblock.IMultiblockPart;
 import reborncore.common.recipes.RecipeCrafter;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
 import reborncore.common.util.RebornInventory;
 import techreborn.blockentity.machine.GenericMachineBlockEntity;
-import techreborn.blockentity.machine.multiblock.casing.MachineCasingBlockEntity;
 import techreborn.blocks.misc.BlockMachineCasing;
 import techreborn.config.TechRebornConfig;
 import techreborn.init.ModRecipes;
 import techreborn.init.TRBlockEntities;
 import techreborn.init.TRContent;
-import techreborn.multiblocks.MultiBlockCasing;
 
 import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
@@ -49,7 +46,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class IndustrialBlastFurnaceBlockEntity extends GenericMachineBlockEntity implements BuiltScreenHandlerProvider {
@@ -99,36 +95,16 @@ public class IndustrialBlastFurnaceBlockEntity extends GenericMachineBlockEntity
 			return 0;
 		}
 
-		// Bottom center of multiblock
-		final BlockPos location = worldPosition.relative(getFacing().getOpposite(), 2);
-		final BlockEntity blockEntity = level.getBlockEntity(location);
-
-		if (blockEntity instanceof MachineCasingBlockEntity) {
-			if (((MachineCasingBlockEntity) blockEntity).isConnected()
-					&& ((MachineCasingBlockEntity) blockEntity).getMultiblockController().isAssembled()) {
-				final MultiBlockCasing casing = ((MachineCasingBlockEntity) blockEntity).getMultiblockController();
-
-				int heat = 0;
-
-				// Bottom center shouldn't have any blockEntity entities below it
-				if (level.getBlockState(new BlockPos(location.getX(), location.getY() - 1, location.getZ()))
-						.getBlock() == blockEntity.getLevel().getBlockState(blockEntity.getBlockPos()).getBlock()) {
-					return 0;
-				}
-
-				for (final IMultiblockPart part : casing.connectedParts) {
-					heat += BlockMachineCasing.getHeatFromState(part.getBlockState());
-				}
-
-				if (level.getBlockState(location.relative(Direction.UP, 1)).getBlock() == Blocks.LAVA
-						&& level.getBlockState(location.relative(Direction.UP, 2)).getBlock() == Blocks.LAVA) {
-					heat += 500;
-				}
-				return heat;
-			}
+		BlockPos center = worldPosition.relative(getFacing().getOpposite(), 2);
+		int heat = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, 0, -1), center.offset(1, 3, 1))) {
+			heat += BlockMachineCasing.getHeatFromState(level.getBlockState(pos));
 		}
 
-		return 0;
+		if (level.getBlockState(center.above()).is(Blocks.LAVA) && level.getBlockState(center.above(2)).is(Blocks.LAVA)) {
+			heat += 500;
+		}
+		return heat;
 	}
 
 	public void setHeat(final int heat) {

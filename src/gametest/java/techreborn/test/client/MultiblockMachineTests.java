@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import reborncore.common.util.Torus;
 import techreborn.blockentity.machine.multiblock.FusionControlComputerBlockEntity;
 import techreborn.blockentity.machine.multiblock.IndustrialBlastFurnaceBlockEntity;
+import techreborn.blockentity.machine.multiblock.IndustrialGrinderBlockEntity;
 import techreborn.init.TRContent;
 
 final class MultiblockMachineTests {
@@ -42,6 +43,7 @@ final class MultiblockMachineTests {
 		testBlastFurnaceProcessing(test);
 		testBlastFurnaceInsufficientHeat(test);
 		testBlastFurnaceMissingCasing(test);
+		testAdjacentMultiblocks(test);
 		testFusionReactorFormation(test);
 		testFusionReactorIgnition(test);
 		testFusionReactorCompletion(test);
@@ -118,6 +120,21 @@ final class MultiblockMachineTests {
 		test.screenshot(CONTROLLER_POS.above(3), "odd-blast-furnace-missing-casing");
 		resetPlayerPosition(test);
 		test.openUi(CONTROLLER_POS, IndustrialBlastFurnaceBlockEntity.class, "odd-blast-furnace-invalid-ui");
+	}
+
+	private static void testAdjacentMultiblocks(ClientTestHarness test) {
+		test.clearTestArea();
+		BlockPos grinderPos = CONTROLLER_POS.east(3).above();
+		test.setBlock(grinderPos, TRContent.Machine.INDUSTRIAL_GRINDER.block);
+		test.formMultiblock(grinderPos, IndustrialGrinderBlockEntity.class);
+		test.setBlock(CONTROLLER_POS, TRContent.Machine.INDUSTRIAL_BLAST_FURNACE.block);
+		test.formMultiblock(CONTROLLER_POS, IndustrialBlastFurnaceBlockEntity.class);
+
+		test.assertServer(server -> {
+			IndustrialGrinderBlockEntity grinder = ClientTestHarness.requireBlockEntity(server, grinderPos,
+				IndustrialGrinderBlockEntity.class);
+			return grinder.isShapeValid() && blastFurnace(server).getHeat() == 1860;
+		}, "Blast furnace touching an industrial grinder did not provide heat from its own casings and lava");
 	}
 
 	private static void testFusionReactorFormation(ClientTestHarness test) {
