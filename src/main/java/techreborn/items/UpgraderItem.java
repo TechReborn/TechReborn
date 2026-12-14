@@ -41,6 +41,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -84,12 +85,9 @@ public class UpgraderItem extends Item {
 		CompoundTag data = oldBlockEntity.saveWithoutMetadata(world.registryAccess());
 		data.putString("unitType", newType);
 
+		world.setBlock(blockPos, newBlockState, Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
+
 		try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(() -> "UpgraderItem", LOGGER)) {
-			// empty storage to prevent item spill
-			oldBlockEntity.loadWithComponents(TagValueInput.create(logging, world.registryAccess(), new CompoundTag()));
-
-			world.setBlockAndUpdate(blockPos, newBlockState);
-
 			// restore content and set a new storage type
 			BlockEntity newBlockEntity = world.getBlockEntity(blockPos);
 			if (newBlockEntity != null){

@@ -25,8 +25,10 @@
 package techreborn.test.client;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import techreborn.blockentity.storage.item.StorageUnitBaseBlockEntity;
 import techreborn.init.TRContent;
 
@@ -85,17 +87,30 @@ final class StorageUnitTests {
 
 	private static void testUpgraderPreservesContents(ClientTestHarness test) {
 		placeUnit(test, TRContent.StorageUnit.CRUDE);
-		test.onServer(server -> unit(server).processInput(new ItemStack(Items.EMERALD, 32)));
+		int capacity = TRContent.StorageUnit.CRUDE.capacity;
+		test.onServer(server -> {
+			StorageUnitBaseBlockEntity unit = unit(server);
+			unit.processInput(new ItemStack(Items.EMERALD, capacity));
+			unit.getInventory().setItem(StorageUnitBaseBlockEntity.INPUT_SLOT, new ItemStack(Items.EMERALD, 64));
+		});
+		test.waitForServer(server -> unit(server).getItem(StorageUnitBaseBlockEntity.OUTPUT_SLOT).getCount() == 64
+			&& unit(server).getItem(StorageUnitBaseBlockEntity.INPUT_SLOT).getCount() == 64, 10,
+			"Storage unit did not fill both slots before the upgrade");
 		test.screenshot(STORAGE_POS, "storage-crude-before-upgrade");
 		test.setHotbarItem(new ItemStack(TRContent.StorageUnit.CRUDE.upgrader));
 		test.assertServer(server -> server.getPlayerList().getPlayers().getFirst().getMainHandItem()
 			.is(TRContent.StorageUnit.CRUDE.upgrader), "Crude storage upgrader was not synchronized to the held slot");
 		test.runCommand("gamemode survival @a");
-		test.useBlockWithHeldItem(STORAGE_POS);
+		test.sneakUseBlockWithHeldItem(STORAGE_POS);
 		test.waitForServer(server -> ClientTestHarness.level(server).getBlockState(STORAGE_POS)
 			.is(TRContent.StorageUnit.BASIC.block), 20, "Crude storage upgrader did not create a basic storage unit");
-		test.assertServer(server -> unit(server).getCurrentCapacity() == 32
-			&& unit(server).getStoredStack().is(Items.EMERALD), "Storage upgrade did not preserve contents");
+		test.waitForServer(server -> unit(server).getCurrentCapacity() == capacity + 64
+			&& unit(server).getStoredStack().is(Items.EMERALD), 10, "Storage upgrade did not preserve contents");
+		test.assertServer(server -> ClientTestHarness.level(server).getEntitiesOfClass(ItemEntity.class,
+			new AABB(STORAGE_POS).inflate(2), entity -> entity.getItem().is(Items.EMERALD)).isEmpty(),
+			"Storage upgrade dropped duplicate emeralds");
+		test.assertServer(server -> !server.getPlayerList().getPlayers().getFirst().getInventory()
+			.contains(new ItemStack(Items.EMERALD)), "Player collected duplicate emeralds");
 		test.runCommand("gamemode creative @a");
 		test.waitTicks(2);
 		test.openUi(STORAGE_POS, StorageUnitBaseBlockEntity.class, "storage-basic-after-content-preserving-upgrade");
