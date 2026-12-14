@@ -50,7 +50,6 @@ import reborncore.common.fluid.container.FluidContainerIngredient;
 import reborncore.common.misc.ModSounds;
 import reborncore.common.misc.RebornCoreTags;
 import reborncore.common.misc.world.ChunkEventListeners;
-import reborncore.common.multiblock.MultiblockRegistry;
 import reborncore.common.network.Packets;
 import reborncore.common.network.ServerBoundPackets;
 import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
@@ -92,16 +91,6 @@ public class RebornCore implements ModInitializer {
 		ModSounds.setup();
 		BlockWrenchEventHandler.setup();
 		Packets.register();
-
-		/*
-		This is a generic multiblock tick handler. If you are using this code on your
-		own, you will need to register this with the Forge TickRegistry on both the
-		client AND server sides. Note that different types of ticks run on different
-		parts of the system. CLIENT ticks only run on the client, at the start/end of
-		each game loop. SERVER and WORLD ticks only run on the server. WORLDLOAD
-		ticks run only on the server, and only when worlds are loaded.
-		 */
-		ServerTickEvents.START_LEVEL_TICK.register(MultiblockRegistry::tickStart);
 
 		// packets
 		ServerBoundPackets.init();

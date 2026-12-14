@@ -27,15 +27,13 @@ package techreborn.blockentity.machine.multiblock.casing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
-import reborncore.common.multiblock.MultiblockControllerBase;
-import reborncore.common.multiblock.rectangular.RectangularMultiblockBlockEntityBase;
 import techreborn.blocks.misc.BlockMachineCasing;
 import techreborn.init.TRBlockEntities;
-import techreborn.multiblocks.MultiBlockCasing;
 import techreborn.utils.DirectionUtils;
 
-public class MachineCasingBlockEntity extends RectangularMultiblockBlockEntityBase {
+public class MachineCasingBlockEntity extends BlockEntity implements BlockEntityTicker<MachineCasingBlockEntity> {
 	private boolean firstLoad = true;
 
 	public MachineCasingBlockEntity(BlockPos pos, BlockState state) {
@@ -43,57 +41,7 @@ public class MachineCasingBlockEntity extends RectangularMultiblockBlockEntityBa
 	}
 
 	@Override
-	public void onMachineActivated() {
-
-	}
-
-	@Override
-	public void onMachineDeactivated() {
-
-	}
-
-	@Override
-	public MultiblockControllerBase createNewMultiblock() {
-		return new MultiBlockCasing(level);
-	}
-
-	@Override
-	public Class<? extends MultiblockControllerBase> getMultiblockControllerType() {
-		return MultiBlockCasing.class;
-	}
-
-	@Override
-	public void isGoodForFrame() {
-
-	}
-
-	@Override
-	public void isGoodForSides() {
-
-	}
-
-	@Override
-	public void isGoodForTop() {
-
-	}
-
-	@Override
-	public void isGoodForBottom() {
-
-	}
-
-	@Override
-	public void isGoodForInterior() {
-
-	}
-
-	@Override
-	public MultiBlockCasing getMultiblockController() {
-		return (MultiBlockCasing) super.getMultiblockController();
-	}
-
-	@Override
-	public void tick(Level world, BlockPos pos, BlockState state, BlockEntity blockEntity) {
+	public void tick(Level world, BlockPos pos, BlockState state, MachineCasingBlockEntity blockEntity) {
 		// Compatible with old versions
 		if (firstLoad) {
 			firstLoad = false;

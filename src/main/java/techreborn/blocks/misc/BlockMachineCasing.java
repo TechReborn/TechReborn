@@ -34,12 +34,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import org.jspecify.annotations.Nullable;
-import reborncore.common.multiblock.BlockMultiblockBase;
+import reborncore.common.BaseBlockEntityProvider;
 import techreborn.blockentity.machine.multiblock.casing.MachineCasingBlockEntity;
 import techreborn.init.TRBlockSettings;
 import techreborn.utils.DirectionUtils;
 
-public class BlockMachineCasing extends BlockMultiblockBase {
+public class BlockMachineCasing extends BaseBlockEntityProvider {
 
 	public final int heatCapacity;
 
