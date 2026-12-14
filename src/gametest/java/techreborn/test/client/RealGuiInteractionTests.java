@@ -26,8 +26,10 @@ package techreborn.test.client;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import reborncore.common.blockentity.RedstoneConfiguration;
@@ -46,6 +48,7 @@ final class RealGuiInteractionTests {
 
 	static void run(ClientTestHarness test) {
 		testGuiInventoryAndUpgradeTransactions(test);
+		testBundleInsertion(test);
 		testGuiRedstoneProcessingControl(test);
 	}
 
@@ -87,6 +90,23 @@ final class RealGuiInteractionTests {
 				&& furnace.getUpgradeInventory().getItem(2).is(TRContent.Upgrades.OVERCLOCKER.asItem())
 				&& furnace.getUpgradeInventory().getItem(3).is(TRContent.Upgrades.OVERCLOCKER.asItem());
 		}, "Real GUI transactions did not persist their item movements");
+	}
+
+	private static void testBundleInsertion(ClientTestHarness test) {
+		placePoweredFurnace(test);
+		test.onServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory()
+			.setItem(1, new ItemStack(TRContent.Machine.COMPRESSOR.block)));
+		test.openUi(MACHINE_POS, ElectricFurnaceBlockEntity.class);
+		test.setHotbarItem(new ItemStack(Items.BUNDLE));
+		test.clickPlayerSlot(1);
+		test.clickPlayerSlot(0);
+		test.closeUi();
+
+		test.assertServer(server -> {
+			ItemStack bundle = ClientTestHarness.held(server);
+			BundleContents contents = bundle.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
+			return contents.itemCopies().anyMatch(stack -> stack.is(TRContent.Machine.COMPRESSOR.block.asItem()));
+		}, "Could not put a compressor into a bundle in the electric furnace screen");
 	}
 
 	private static void testGuiRedstoneProcessingControl(ClientTestHarness test) {

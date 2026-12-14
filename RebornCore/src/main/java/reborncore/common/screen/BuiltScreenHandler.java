@@ -64,7 +64,7 @@ public class BuiltScreenHandler extends AbstractContainerMenu {
 	private final Map<IdentifiedSyncedObject<?>, Object> syncPairCache = new HashMap<>();
 	private final Int2ObjectMap<SyncedObject<?>> syncPairIdLookup = new Int2ObjectOpenHashMap<>();
 
-	private List<Consumer<TransientCraftingContainer>> craftEvents;
+	private List<Consumer<TransientCraftingContainer>> craftEvents = List.of();
 
 	private final MachineBaseBlockEntity blockEntity;
 
@@ -103,9 +103,10 @@ public class BuiltScreenHandler extends AbstractContainerMenu {
 
 	@Override
 	public final void slotsChanged(final Container inv) {
-		if (!this.craftEvents.isEmpty()) {
-			this.craftEvents.forEach(consumer -> consumer.accept((TransientCraftingContainer) inv));
+		if (inv instanceof TransientCraftingContainer crafting) {
+			this.craftEvents.forEach(consumer -> consumer.accept(crafting));
 		}
+		super.slotsChanged(inv);
 	}
 
 	@Override
