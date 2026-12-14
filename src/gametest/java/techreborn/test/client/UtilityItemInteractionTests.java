@@ -26,9 +26,16 @@ package techreborn.test.client;
 
 import static techreborn.test.client.ClientTestHarness.held;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.Blocks;
 import techreborn.blockentity.cable.CableBlockEntity;
 import techreborn.blocks.cable.CableBlock;
@@ -41,9 +48,26 @@ final class UtilityItemInteractionTests {
 	}
 
 	static void run(ClientTestHarness test) {
+		testAxeDamage(test);
 		testPaintingToolSelectsAndAppliesCableCover(test);
 		testFluidCellsPickUpPlaceAndTransform(test);
 		testFluidCellsCreativeAndTechRebornFluidBehavior(test);
+	}
+
+	private static void testAxeDamage(ClientTestHarness test) {
+		reset(test);
+		double stoneDamage = attackDamage(new ItemStack(Items.STONE_AXE));
+		for (Item axe : List.of(TRContent.BRONZE_AXE, TRContent.RUBY_AXE, TRContent.SAPPHIRE_AXE, TRContent.PERIDOT_AXE)) {
+			test.setHotbarItem(new ItemStack(axe));
+			test.waitForServer(server -> held(server).is(axe), 10, "Could not equip " + axe);
+			test.assertServer(server -> attackDamage(held(server)) >= stoneDamage,
+				axe + " provided less attack damage than a stone axe");
+		}
+	}
+
+	private static double attackDamage(ItemStack stack) {
+		ItemAttributeModifiers modifiers = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+		return modifiers.compute(Attributes.ATTACK_DAMAGE, 0, EquipmentSlot.MAINHAND);
 	}
 
 	private static void testPaintingToolSelectsAndAppliesCableCover(ClientTestHarness test) {
