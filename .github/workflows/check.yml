@@ -17,6 +17,7 @@ jobs:
           java-version: '25'
       - run: sudo apt-get update
       - run: sudo apt-get install -y mesa-vulkan-drivers
+      - uses: ./.github/actions/setup-maven-central-mirror
       - run: ./gradlew runDatagen --stacktrace
       - run: ./gradlew build --stacktrace
       - run: ./gradlew runClientGameTest --stacktrace

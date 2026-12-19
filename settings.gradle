@@ -4,6 +4,7 @@ pluginManagement {
 			url = "https://maven.fabricmc.net"
 			name = "FabricMC"
 		}
+		mavenCentral()
 		gradlePluginPortal()
 	}
 }
