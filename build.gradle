@@ -5,17 +5,18 @@ plugins {
 	id 'idea'
 	id 'eclipse'
 	id 'maven-publish'
-	id 'com.diffplug.spotless' version '6.19.0'
-	id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
-    id 'me.modmuss50.mod-publish-plugin' version '2.0.0'
+	id 'com.diffplug.spotless' version '8.12.0'
+	id 'net.fabricmc.fabric-loom' version '1.20-SNAPSHOT'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 def ENV = System.getenv()
+def modVersion = project.mod_version + (ENV.GITHUB_ACTIONS ? "" : "+local")
 
 group = 'TechReborn'
 
 allprojects {
-    version = project.mod_version + (ENV.GITHUB_ACTIONS ? "" : "+local")
+    version = modVersion
 
     apply plugin: "net.fabricmc.fabric-loom"
     apply plugin: "maven-publish"
@@ -34,7 +35,7 @@ allprojects {
     dependencies {
         minecraft "com.mojang:minecraft:${project.minecraft_version}"
         implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-        testImplementation platform("org.junit:junit-bom:5.13.4")
+        testImplementation platform("org.junit:junit-bom:6.1.3")
         testImplementation "org.junit.jupiter:junit-jupiter"
         testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
@@ -48,10 +49,10 @@ allprojects {
 
     processResources {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
-        inputs.property "version", project.version
+        inputs.property "version", modVersion
 
         filesMatching("fabric.mod.json") {
-            expand "version": project.version
+            expand "version": modVersion
         }
     }
 
@@ -95,21 +96,21 @@ allprojects {
 
     apply from: rootProject.file('gradle/package-info.gradle')
 
-	 spotless {
-	 	java {
-	 		licenseHeaderFile(file("HEADER"))
-	 		removeUnusedImports()
-	 		indentWithTabs()
-	 		trimTrailingWhitespace()
-	 		endWithNewline()
-	 	}
-	 }
+    spotless {
+        java {
+            licenseHeaderFile(file("HEADER"))
+            removeUnusedImports()
+            leadingSpacesToTabs()
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
 }
 
 spotless {
     groovy {
         licenseHeaderFile(file("HEADER"))
-        indentWithTabs()
+        leadingSpacesToTabs()
         trimTrailingWhitespace()
         endWithNewline()
     }
@@ -122,7 +123,7 @@ processResources {
             def jsonSlurper = new JsonSlurper()
             def modJson = jsonSlurper.parseText(it.text)
 
-            modJson.depends.reborncore = "~${project.version}"
+            modJson.depends.reborncore = "~${modVersion}"
 
             it.text = JsonOutput.toJson(modJson)
         }
@@ -130,6 +131,7 @@ processResources {
 }
 
 tasks.sourcesJar {
+    mustRunAfter 'runDatagen'
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
@@ -190,8 +192,8 @@ repositories {
         }
     }
     maven {
-        name "REI"
-        url "https://maven.shedaniel.me/"
+        name = "REI"
+        url = "https://maven.shedaniel.me/"
         content {
             includeGroup "me.shedaniel"
             includeGroup "me.shedaniel.cloth"
@@ -209,12 +211,12 @@ dependencies {
 
     optionalREIDependency(false)
 
-    compileOnly("mezz.jei:jei-26.1.1-fabric-api:29.3.0.22")
-    //runtimeOnly("mezz.jei:jei-26.1.1-fabric:29.3.0.22")
+    compileOnly("mezz.jei:jei-26.4-fabric-api:32.5.0.15")
+    //runtimeOnly("mezz.jei:jei-26.4-fabric:32.5.0.15")
 
     // Use groovy for datagen, if you are copying this you prob dont want it.
-    datagenImplementation 'org.apache.groovy:groovy:6.0.0'
-    datagenCompileOnly 'org.apache.groovy:groovy-typecheckers:6.0.0'
+    datagenImplementation 'org.apache.groovy:groovy:6.0.1'
+    datagenCompileOnly 'org.apache.groovy:groovy-typecheckers:6.0.1'
 }
 
 def optionalREIDependency(runtime = true) {
