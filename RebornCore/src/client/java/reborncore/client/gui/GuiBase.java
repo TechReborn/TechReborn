@@ -42,6 +42,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -243,6 +245,31 @@ public class GuiBase<T extends AbstractContainerMenu> extends AbstractContainerS
 		});
 		addWidget(buttonHologram);
 		return buttonHologram;
+	}
+
+	/**
+	 * A {@link SlotGroup} covers the bounding box of all its slots, including the space between them,
+	 * and is added before any other widget. Give the other widgets priority so it does not block their clicks.
+	 */
+	@Override
+	public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
+		GuiEventListener slotGroup = null;
+
+		for (GuiEventListener child : children()) {
+			if (!child.isMouseOver(mouseX, mouseY)) {
+				continue;
+			}
+
+			if (!(child instanceof SlotGroup)) {
+				return Optional.of(child);
+			}
+
+			if (slotGroup == null) {
+				slotGroup = child;
+			}
+		}
+
+		return Optional.ofNullable(slotGroup);
 	}
 
 	@Override

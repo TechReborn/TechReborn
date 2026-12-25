@@ -37,6 +37,7 @@ import reborncore.common.blockentity.SlotConfiguration;
 import reborncore.common.screen.slot.BaseSlot;
 import reborncore.common.screen.slot.SlotOutput;
 import reborncore.common.screen.slot.UpgradeSlot;
+import techreborn.blockentity.machine.multiblock.IndustrialBlastFurnaceBlockEntity;
 import techreborn.blockentity.machine.tier1.ElectricFurnaceBlockEntity;
 import techreborn.init.TRContent;
 
@@ -50,6 +51,7 @@ final class RealGuiInteractionTests {
 		testGuiInventoryAndUpgradeTransactions(test);
 		testBundleInsertion(test);
 		testGuiRedstoneProcessingControl(test);
+		testHologramButton(test);
 	}
 
 	private static void testGuiInventoryAndUpgradeTransactions(ClientTestHarness test) {
@@ -147,6 +149,19 @@ final class RealGuiInteractionTests {
 				&& (furnace.inventory.getItem(0).is(Items.RAW_IRON) || furnace.inventory.getItem(1).is(Items.IRON_INGOT));
 		}, 40, "Redstone-enabled configured item input did not transfer");
 		test.openUi(MACHINE_POS, ElectricFurnaceBlockEntity.class, "real-gui-redstone-item-input-enabled");
+	}
+
+	private static void testHologramButton(ClientTestHarness test) {
+		test.setBlock(MACHINE_POS, TRContent.Machine.INDUSTRIAL_BLAST_FURNACE.block);
+		test.waitTicks(3);
+		test.openUi(MACHINE_POS, IndustrialBlastFurnaceBlockEntity.class);
+		test.assertGui(gui -> !gui.getMachine().renderMultiblock, "Multiblock hologram was already enabled");
+		test.clickGui(86, 62);
+		test.assertGui(gui -> gui.getMachine().renderMultiblock, "Hologram button did not enable the multiblock hologram");
+		test.screenshotUi("real-gui-hologram-enabled");
+		test.clickGui(86, 62);
+		test.assertGui(gui -> !gui.getMachine().renderMultiblock, "Hologram button did not disable the multiblock hologram");
+		test.closeUi();
 	}
 
 	private static void placePoweredFurnace(ClientTestHarness test) {
