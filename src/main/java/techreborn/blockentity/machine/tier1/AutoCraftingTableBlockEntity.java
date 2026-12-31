@@ -51,6 +51,7 @@ import org.jspecify.annotations.Nullable;
 import reborncore.api.IToolDrop;
 import reborncore.api.blockentity.InventoryProvider;
 import reborncore.common.blockentity.MachineBaseBlockEntity;
+import reborncore.common.fluid.container.FluidContainerIngredient;
 import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
@@ -180,6 +181,7 @@ public class AutoCraftingTableBlockEntity extends PowerAcceptorBlockEntity
 	@Nullable
 	private ItemStack getRecipeReminder(CraftingInput input) {
 		NonNullList<ItemStack> remainingStacks = lastRecipe.getRemainingItems(input);
+		FluidContainerIngredient.modifyRemainders(lastRecipe, input, remainingStacks);
 		ItemStack reminderStack, recipeReminder = ItemStack.EMPTY;
 		for (int slot = 0, size = remainingStacks.size(); slot < size; slot++) {
 			reminderStack = remainingStacks.get(slot);
@@ -221,12 +223,13 @@ public class AutoCraftingTableBlockEntity extends PowerAcceptorBlockEntity
 	}
 
 	private boolean hasOutputSpace(ItemStack output, int slot) {
+		int maxStackSize = Math.min(output.getMaxStackSize(), inventory.getMaxStackSize());
 		ItemStack stack = inventory.getItem(slot);
 		if (stack.isEmpty()) {
-			return true;
+			return output.getCount() <= maxStackSize;
 		}
 		if (ItemUtils.isItemEqual(stack, output, true, true)) {
-			return stack.getMaxStackSize() >= stack.getCount() + output.getCount();
+			return maxStackSize >= stack.getCount() + output.getCount();
 		}
 		return false;
 	}
@@ -274,7 +277,7 @@ public class AutoCraftingTableBlockEntity extends PowerAcceptorBlockEntity
 		}
 
 		ItemStack recipeReminder = getRecipeReminder(input);
-		if (recipeReminder == null || !hasOutputSpace(recipeReminder, EXTRA_OUTPUT_SLOT)) {
+		if (recipeReminder == null || (!recipeReminder.isEmpty() && !hasOutputSpace(recipeReminder, EXTRA_OUTPUT_SLOT))) {
 			return;
 		}
 
