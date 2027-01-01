@@ -53,6 +53,8 @@ class TRDynamicProvider extends FabricDynamicRegistryProvider {
 		entries.addAll(registries.lookupOrThrow(Registries.FEATURE))
 		entries.addAll(registries.lookupOrThrow(Registries.PLACED_FEATURE))
 		entries.addAll(registries.lookupOrThrow(Registries.DAMAGE_TYPE))
+		entries.addAll(registries.lookupOrThrow(Registries.VILLAGER_TRADE))
+		entries.addAll(registries.lookupOrThrow(Registries.TRADE_SET))
 
 		def biomes = registries.lookupOrThrow(Registries.BIOME)
 		def features = registries.lookupOrThrow(Registries.PLACED_FEATURE)
@@ -75,6 +77,6 @@ class TRDynamicProvider extends FabricDynamicRegistryProvider {
 
 	@Override
 	String getName() {
-		return "TechReborn World gen"
+		return "TechReborn Dynamic Registries"
 	}
 }

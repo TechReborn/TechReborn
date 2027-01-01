@@ -39,6 +39,7 @@ public class TechRebornClientTests implements FabricClientGameTest {
 			UuMatterCraftingTests.run(test);
 			test.prepareWorld();
 			WorldGenerationTests.run(test);
+			VillagerTests.run(test);
 			RealGuiInteractionTests.run(test);
 			AdvancedMiningToolTests.run(test);
 			PoweredGearTests.run(test);

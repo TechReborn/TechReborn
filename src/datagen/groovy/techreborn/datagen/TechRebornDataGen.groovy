@@ -63,9 +63,11 @@ import techreborn.datagen.tags.TRBlockTagProvider
 import techreborn.datagen.tags.TRFluidTagProvider
 import techreborn.datagen.tags.TRItemTagProvider
 import techreborn.datagen.tags.TRPointOfInterestTagProvider
+import techreborn.datagen.tags.TRVillagerTradeTagProvider
 import techreborn.datagen.dynamic.TRDynamicContent
 import techreborn.datagen.tags.TRBiomeTagProvider
 import techreborn.datagen.dynamic.TRDynamicProvider
+import techreborn.datagen.dynamic.TRVillagerTrades
 
 class TechRebornDataGen implements ModInitializer, DataGeneratorEntrypoint {
 	@Override
@@ -80,6 +82,7 @@ class TechRebornDataGen implements ModInitializer, DataGeneratorEntrypoint {
 		addProvider(pack, TRFluidTagProvider::new)
 		addProvider(pack, TRItemTagProvider::new)
 		addProvider(pack, TRPointOfInterestTagProvider::new)
+		addProvider(pack, TRVillagerTradeTagProvider::new)
 
 		addProvider(pack, TRBlockTagProvider::new)
 		// tags before all else, very important!!
@@ -129,6 +132,7 @@ class TechRebornDataGen implements ModInitializer, DataGeneratorEntrypoint {
 
 	@Override
 	void buildRegistry(RegistrySetBuilder registryBuilder) {
+		registryBuilder.add(new TRVillagerTrades())
 		registryBuilder.add(Registries.DAMAGE_TYPE, TRDynamicContent::damageTypes)
 		registryBuilder.add(Registries.FEATURE, TRDynamicContent::features)
 		registryBuilder.add(Registries.PLACED_FEATURE, TRDynamicContent::placedFeatures)

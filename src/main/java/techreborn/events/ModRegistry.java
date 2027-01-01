@@ -73,11 +73,7 @@ public class ModRegistry {
 		registerFluids();
 		registerSounds();
 		registerApis();
-		/* TODO: Villager trading
-		TRVillager.registerVillagerTrades();
-		TRVillager.registerWanderingTraderTrades();
-		TRVillager.registerVillagerHouses();
-		*/
+		TRVillager.register();
 	}
 
 	private static void registerBlocks() {
