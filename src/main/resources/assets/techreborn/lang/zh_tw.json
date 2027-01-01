@@ -641,7 +641,7 @@
   "item.techreborn.painting_tool": "油漆工具",
   "_comment17": "物品 - 雜項",
   "item.techreborn.cell": "空罐",
-  "item.techreborn.cell.fluid": "$fluid$罐",
+  "item.techreborn.cell.fluid": "%s罐",
   "item.techreborn.frequency_transmitter": "頻率轉換器",
   "item.techreborn.manual": "科技重啟指南",
   "item.techreborn.missingRecipe": "未知物品",

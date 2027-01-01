@@ -673,7 +673,7 @@
   "item.techreborn.painting_tool": "페인팅 도구",
   "_comment17": "기타 아이템",
   "item.techreborn.cell": "빈 셀",
-  "item.techreborn.cell.fluid": "$fluid$ 유체 셀",
+  "item.techreborn.cell.fluid": "%s 유체 셀",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "주파수 송신기",
   "item.techreborn.manual": "테크 리본 메뉴얼",

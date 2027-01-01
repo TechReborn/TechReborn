@@ -56,7 +56,6 @@ import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 import techreborn.blocks.lighting.LampBlock;
 import techreborn.blocks.misc.BlockRubberLog;
@@ -203,7 +202,7 @@ public class GreenhouseControllerBlockEntity extends PowerAcceptorBlockEntity
 			stack.shrink(stack.getCount());
 			return true;
 		} else {
-			if (ItemUtils.isItemEqual(stack, targetStack, true, false)) {
+			if (ItemStack.isSameItemSameComponents(stack, targetStack)) {
 				int freeStackSpace = targetStack.getMaxStackSize() - targetStack.getCount();
 				if (freeStackSpace > 0) {
 					int transferAmount = Math.min(freeStackSpace, stack.getCount());

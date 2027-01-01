@@ -678,7 +678,7 @@
   "item.techreborn.painting_tool": "Инструмент покраски",
   "_comment17": "Предметы-разное",
   "item.techreborn.cell": "Пустая капсула",
-  "item.techreborn.cell.fluid": "Капсула с $fluid$",
+  "item.techreborn.cell.fluid": "Капсула с %s",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Частотный радиопередатчик",
   "item.techreborn.manual": "Руководство пользователя Tech Reborn",

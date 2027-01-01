@@ -648,7 +648,7 @@
   "item.techreborn.destructopack": "Vernietigings- Pakket",
   "item.techreborn.painting_tool": "Schildersgereedschappen",
   "item.techreborn.cell": "Lege Cel",
-  "item.techreborn.cell.fluid": "$fluid$ Cel",
+  "item.techreborn.cell.fluid": "%s Cel",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Frequentie Zender",
   "item.techreborn.manual": "Tech Herboren Handleiding",

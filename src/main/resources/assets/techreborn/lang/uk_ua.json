@@ -678,7 +678,7 @@
   "item.techreborn.painting_tool": "Інструмент для фарбування",
   "_comment17": "Різне",
   "item.techreborn.cell": "Порожня камера",
-  "item.techreborn.cell.fluid": "Камера з $fluid$",
+  "item.techreborn.cell.fluid": "Камера з %s",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Частотний передавач",
   "item.techreborn.manual": "Довідник Tech Reborn",

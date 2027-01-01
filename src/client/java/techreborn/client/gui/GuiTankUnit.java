@@ -24,11 +24,11 @@
 
 package techreborn.client.gui;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import reborncore.client.gui.GuiBase;
-import reborncore.common.fluid.FluidUtils;
 import reborncore.common.fluid.container.FluidInstance;
 import reborncore.common.screen.BuiltScreenHandler;
 import techreborn.blockentity.storage.fluid.TankUnitBaseBlockEntity;
@@ -67,8 +67,7 @@ public class GuiTankUnit extends GuiBase<BuiltScreenHandler> {
 			drawContext.text(font, Component.translatable("techreborn.tooltip.unit.empty"), 10, 20, theme.titleColor().rgba(), false);
 		} else {
 			drawContext.text(font, Component.translatable("gui.techreborn.tank.type"), 10, 20, theme.titleColor().rgba(), false);
-			drawContext.text(font, FluidUtils.getFluidName(fluid).replace("_", " "), 10, 30, theme.titleColor().rgba(), false);
-
+			drawContext.text(font, FluidVariantAttributes.getName(fluid.fluidVariant()), 10, 30, theme.titleColor().rgba(), false);
 
 			drawContext.text(font, Component.translatable("gui.techreborn.tank.amount"), 10, 50, theme.titleColor().rgba(), false);
 			drawContext.text(font, fluid.getAmount().toString(), 10, 60, theme.titleColor().rgba(), false);

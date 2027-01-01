@@ -49,7 +49,6 @@ import reborncore.common.recipes.RecipeCrafter;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 import techreborn.config.TechRebornConfig;
 import techreborn.init.TRBlockEntities;
@@ -113,7 +112,7 @@ public class ElectricFurnaceBlockEntity extends PowerAcceptorBlockEntity
 		if (inventory.getItem(slot).isEmpty()) {
 			return true;
 		}
-		if (ItemUtils.isItemEqual(inventory.getItem(slot), recipeOutput, true, true)) {
+		if (ItemStack.isSameItemSameComponents(inventory.getItem(slot), recipeOutput)) {
 			return recipeOutput.getCount() + inventory.getItem(slot).getCount() <= recipeOutput.getMaxStackSize();
 		}
 		return false;

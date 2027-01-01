@@ -486,7 +486,7 @@
   "item.techreborn.destructopack": "Destructopack",
   "_comment17": "Objets-Divers",
   "item.techreborn.cell": "Cellule Vide",
-  "item.techreborn.cell.fluid": "Cellule de $fluid$",
+  "item.techreborn.cell.fluid": "Cellule de %s",
   "item.techreborn.frequency_transmitter": "Émetteur de Fréquence",
   "item.techreborn.manual": "Manuel de Tech Reborn",
   "item.techreborn.missingRecipe": "Recette Manquante",

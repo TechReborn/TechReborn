@@ -42,7 +42,6 @@ import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 import techreborn.config.TechRebornConfig;
 import techreborn.init.TRBlockEntities;
@@ -69,7 +68,7 @@ public class MatterFabricatorBlockEntity extends PowerAcceptorBlockEntity
 
 	private boolean spaceForOutput(int slot) {
 		return inventory.getItem(slot).isEmpty()
-				|| ItemUtils.isItemEqual(inventory.getItem(slot), TRContent.Parts.UU_MATTER.getStack(), true, true)
+				|| ItemStack.isSameItemSameComponents(inventory.getItem(slot), TRContent.Parts.UU_MATTER.getStack())
 				&& inventory.getItem(slot).getCount() < 64;
 	}
 
@@ -85,7 +84,7 @@ public class MatterFabricatorBlockEntity extends PowerAcceptorBlockEntity
 	private void addOutputProducts(int slot) {
 		if (inventory.getItem(slot).isEmpty()) {
 			inventory.setItem(slot, TRContent.Parts.UU_MATTER.getStack());
-		} else if (ItemUtils.isItemEqual(this.inventory.getItem(slot), TRContent.Parts.UU_MATTER.getStack(), true, true)) {
+		} else if (ItemStack.isSameItemSameComponents(this.inventory.getItem(slot), TRContent.Parts.UU_MATTER.getStack())) {
 			inventory.getItem(slot).setCount((Math.min(64, 1 + inventory.getItem(slot).getCount())));
 		}
 	}

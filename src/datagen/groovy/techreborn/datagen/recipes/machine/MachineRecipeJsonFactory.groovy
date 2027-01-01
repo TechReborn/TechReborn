@@ -126,10 +126,6 @@ class MachineRecipeJsonFactory<R extends RebornRecipe> {
 			return object
 		} else if (object instanceof ItemLike) {
 			return new ItemStackTemplate(object.asItem())
-		} else if (object instanceof String) {
-			// TODO remove me, done to aid porting from json files
-			def item = BuiltInRegistries.ITEM.getValue(Identifier.parse(object))
-			return new ItemStackTemplate(item)
 		} else {
 			throw new UnsupportedOperationException()
 		}

@@ -70,13 +70,7 @@ final class UpgradeAndEnergyTests {
 	private static void testMaximumOverclockers(ClientTestHarness test) {
 		test.clearTestArea();
 		test.setBlock(MACHINE_POS, TRContent.Machine.ELECTRIC_FURNACE.block);
-		test.onServer(server -> {
-			ElectricFurnaceBlockEntity furnace = furnace(server);
-			for (int slot = 0; slot < furnace.getUpgradeInventory().getContainerSize(); slot++) {
-				furnace.getUpgradeInventory().setItem(slot, new ItemStack(TRContent.Upgrades.OVERCLOCKER));
-			}
-			furnace.setChanged();
-		});
+		test.useBlockWithItem(MACHINE_POS, new ItemStack(TRContent.Upgrades.OVERCLOCKER, 4));
 		test.waitForServer(server -> {
 			ElectricFurnaceBlockEntity furnace = furnace(server);
 			return furnace.getSpeedMultiplier() > 0.5

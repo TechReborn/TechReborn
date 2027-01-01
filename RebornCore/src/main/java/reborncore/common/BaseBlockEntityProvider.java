@@ -87,18 +87,6 @@ public abstract class BaseBlockEntityProvider extends BaseBlock implements Entit
 		};
 	}
 
-	private void stripLocationData(CompoundTag compound) {
-		compound.remove("x");
-		compound.remove("y");
-		compound.remove("z");
-	}
-
-	private void injectLocationData(CompoundTag compound, BlockPos pos) {
-		compound.putInt("x", pos.getX());
-		compound.putInt("y", pos.getY());
-		compound.putInt("z", pos.getZ());
-	}
-
 	public void getDrops(BlockState state, NonNullList<ItemStack> drops, Level world, BlockPos pos, int fortune){
 
 	}

@@ -681,7 +681,7 @@
   "item.techreborn.painting_tool": "Boyama Aracı",
   "_comment17": "Eşyalar-Çeşitli",
   "item.techreborn.cell": "Boş Hücre",
-  "item.techreborn.cell.fluid": "$fluid$ Hücre",
+  "item.techreborn.cell.fluid": "%s Hücre",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Frekans İletici",
   "item.techreborn.manual": "Tech Reborn Kitapçığı",

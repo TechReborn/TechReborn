@@ -681,7 +681,7 @@
   "item.techreborn.painting_tool": "ハケ",
   "_comment17": "その他のアイテム",
   "item.techreborn.cell": "空のセル",
-  "item.techreborn.cell.fluid": "$fluid$セル",
+  "item.techreborn.cell.fluid": "%sセル",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "周波数送信機",
   "item.techreborn.manual": "Tech Reborn 取扱説明書",

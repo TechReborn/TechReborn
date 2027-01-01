@@ -415,14 +415,14 @@ public class StorageUnitBaseBlockEntity extends MachineBaseBlockEntity implement
 			if (ItemUtils.canExtractAnyFromShulker(inputStack, lockedItemStack)) {
 				return true;
 			}
-			return ItemUtils.isItemEqual(lockedItemStack, inputStack, true, true);
+			return ItemStack.isSameItemSameComponents(lockedItemStack, inputStack);
 		}
 
 		if (isEmpty()){
 			return true;
 		}
 
-		return ItemUtils.isItemEqual(getStoredStack(), inputStack, true, true);
+		return ItemStack.isSameItemSameComponents(getStoredStack(), inputStack);
 	}
 
 	@Override

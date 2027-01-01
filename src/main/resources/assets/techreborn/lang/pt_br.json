@@ -574,7 +574,7 @@
   "item.techreborn.wrench": "Chave inglesa",
   "_comment17": "Diversos",
   "item.techreborn.cell": "Célula vazia",
-  "item.techreborn.cell.fluid": "Célula de $fluid$",
+  "item.techreborn.cell.fluid": "Célula de %s",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Transmissor de Frequências",
   "item.techreborn.manual": "Manual do Tech Reborn",

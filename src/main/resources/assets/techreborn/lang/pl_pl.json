@@ -678,7 +678,7 @@
   "item.techreborn.painting_tool": "Pędzel",
   "_comment17": "Różności",
   "item.techreborn.cell": "Pusta Komórka",
-  "item.techreborn.cell.fluid": "$fluid$ Komórka",
+  "item.techreborn.cell.fluid": "%s Komórka",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Przetwornik",
   "item.techreborn.manual": "Poradnik",

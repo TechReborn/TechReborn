@@ -26,9 +26,9 @@ package techreborn.blockentity.storage.fluid;
 
 import reborncore.common.screen.builder.SyncedObjectTypes;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.component.TypedEntityData;
-import org.apache.commons.lang3.text.WordUtils;
 import org.jspecify.annotations.Nullable;
 import reborncore.api.IListInfoProvider;
 import reborncore.api.IToolDrop;
@@ -186,7 +186,7 @@ public class TankUnitBaseBlockEntity extends MachineBaseBlockEntity implements I
 				info.add(
 						Component.literal(String.valueOf(this.tank.getFluidAmount()))
 								.append(Component.translatable("techreborn.tooltip.unit.divider"))
-								.append(WordUtils.capitalize(FluidUtils.getFluidName(this.tank.getFluid())))
+								.append(FluidVariantAttributes.getName(tank.getResource()))
 				);
 			} else {
 				info.add(Component.translatable("techreborn.tooltip.unit.empty"));

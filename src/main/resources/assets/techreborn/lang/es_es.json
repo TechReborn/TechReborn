@@ -678,7 +678,7 @@
   "item.techreborn.painting_tool": "Herramienta de pintura",
   "_comment17": "Objectos - Miscelánea",
   "item.techreborn.cell": "Célula vacía",
-  "item.techreborn.cell.fluid": "célula $fluid$",
+  "item.techreborn.cell.fluid": "célula %s",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Transmisor de frecuencia",
   "item.techreborn.manual": "Manual de Tech Reborn",

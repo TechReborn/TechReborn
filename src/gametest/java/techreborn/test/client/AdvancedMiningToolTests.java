@@ -172,6 +172,8 @@ final class AdvancedMiningToolTests {
 		test.setBlock(log, Blocks.OAK_LOG);
 		test.setBlock(dirt, Blocks.DIRT);
 		test.setHotbarItem(charged(TRContent.OMNI_TOOL));
+		test.assertServer(server -> held(server).isCorrectToolForDrops(Blocks.COBWEB.defaultBlockState()),
+			"Omni tool did not qualify for cobweb drops");
 		test.runCommand("gamemode survival @a");
 		test.mineBlockWithInput(stone, 25);
 		test.mineBlockWithInput(log, 25);

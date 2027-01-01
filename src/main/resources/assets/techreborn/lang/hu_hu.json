@@ -678,7 +678,7 @@
   "item.techreborn.painting_tool": "Festőescet",
   "_comment17": "Tárgyak - Egyéb",
   "item.techreborn.cell": "Üres cella",
-  "item.techreborn.cell.fluid": "$fluid$ cella",
+  "item.techreborn.cell.fluid": "%s cella",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Jeladó",
   "item.techreborn.manual": "Tech Reborn kézikönyv",

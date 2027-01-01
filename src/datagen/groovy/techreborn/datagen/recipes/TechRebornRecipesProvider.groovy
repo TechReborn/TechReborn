@@ -40,7 +40,6 @@ import net.minecraft.world.level.ItemLike
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.Recipe
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.Registries
 import net.minecraft.core.HolderLookup
@@ -180,21 +179,6 @@ abstract class TechRebornRecipesProvider extends FabricRecipeProvider {
 	static ItemStackTemplate cellStack(Fluid fluid, int count = 1) {
 		def cell = Cells.getCellByFluid(fluid)
 		return new ItemStackTemplate(cell.asItem(), count)
-	}
-
-	// Todo refactor me out, used to help port json recipes
-	static ItemStackTemplate stack(String id, int count = 1) {
-		def item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id))
-		return new ItemStackTemplate(item, count)
-	}
-
-	// Todo refactor me out, used to help port json recipes
-	static TagKey<Item> tag(String id, count = 1) {
-		if (count != 1) {
-			throw new UnsupportedOperationException()
-		}
-
-		return TagKey.create(Registries.ITEM, Identifier.parse(id))
 	}
 
 	def offerAlloySmelterRecipe(@DelegatesTo(value = MachineRecipeJsonFactory.class, strategy = Closure.DELEGATE_FIRST) Closure closure) {

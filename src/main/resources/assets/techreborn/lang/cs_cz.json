@@ -678,7 +678,7 @@
   "item.techreborn.painting_tool": "Malovací nástroj",
   "_comment17": "Předměty-Různé",
   "item.techreborn.cell": "Prázdný článek",
-  "item.techreborn.cell.fluid": "Článek ($fluid$)",
+  "item.techreborn.cell.fluid": "Článek (%s)",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Frekvenční vysílač",
   "item.techreborn.manual": "Tech Reborn - Manuál",

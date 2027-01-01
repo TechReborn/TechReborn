@@ -37,7 +37,6 @@ import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 import techreborn.config.TechRebornConfig;
 import techreborn.init.ModRecipes;
@@ -63,8 +62,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-
-// TODO add tick and power bars.
 
 public class RollingMachineBlockEntity extends PowerAcceptorBlockEntity
 	implements IToolDrop, InventoryProvider, BuiltScreenHandlerProvider {
@@ -268,7 +265,7 @@ public class RollingMachineBlockEntity extends PowerAcceptorBlockEntity
 			|| bestSlot.getLeft() == balanceSlot
 			|| bestSlot.getRight() == sourceStack.getCount()
 			|| inventory.getItem(bestSlot.getLeft()).isEmpty()
-			|| !ItemUtils.isItemEqual(sourceStack, inventory.getItem(bestSlot.getLeft()), true, true)) {
+			|| !ItemStack.isSameItemSameComponents(sourceStack, inventory.getItem(bestSlot.getLeft()))) {
 			return Optional.empty();
 		}
 		sourceStack.shrink(1);
@@ -339,7 +336,7 @@ public class RollingMachineBlockEntity extends PowerAcceptorBlockEntity
 		if (output.isEmpty()) {
 			return true;
 		}
-		return ItemUtils.isItemEqual(stack, output, true, true) && output.getCount() + stack.getCount() <= output.getMaxStackSize();
+		return ItemStack.isSameItemSameComponents(stack, output) && output.getCount() + stack.getCount() <= output.getMaxStackSize();
 	}
 
 	public List<RollingMachineRecipe> getAllRecipe(Level world) {
@@ -420,13 +417,6 @@ public class RollingMachineBlockEntity extends PowerAcceptorBlockEntity
 
 	public void setBurnTime(final int burnTime) {
 		this.tickTime = burnTime;
-	}
-
-	public int getBurnTimeRemainingScaled(final int scale) {
-		if (tickTime == 0 || Math.max((int) (currentRecipe.time() * (1.0 - getSpeedMultiplier())), 1) == 0) {
-			return 0;
-		}
-		return tickTime * scale / Math.max((int) (currentRecipe.time() * (1.0 - getSpeedMultiplier())), 1);
 	}
 
 	@Override

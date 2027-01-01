@@ -36,7 +36,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import reborncore.common.powerSystem.RcEnergyItem;
-import reborncore.common.recipes.IRecipeInput;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 
@@ -47,23 +46,6 @@ import java.util.function.Predicate;
  * Created by mark on 12/04/15.
  */
 public class ItemUtils {
-
-	public static boolean isItemEqual(ItemStack a, ItemStack b, boolean matchComponent, boolean useTags) {
-		if (a.isEmpty() && b.isEmpty()) {
-			return true;
-		}
-		if (a.isEmpty() || b.isEmpty()) {
-			return false;
-		}
-		if (matchComponent && ItemStack.isSameItemSameComponents(a, b)) {
-			return true;
-		}
-		if (useTags) {
-
-			//TODO tags
-		}
-		return false;
-	}
 
 	public static boolean canExtractAnyFromShulker(ItemStack shulkerStack, ItemStack targetStack) {
 		//bundle method
@@ -160,24 +142,6 @@ public class ItemUtils {
 		stack2Copy.remove(EnergyStorage.ENERGY_COMPONENT);
 
 		return ItemStack.isSameItemSameComponents(stack1Copy, stack2Copy);
-	}
-
-	//TODO tags
-	public static boolean isInputEqual(Object input, ItemStack other, boolean matchNBT,
-									boolean useTags) {
-		if (input instanceof ItemStack) {
-			return isItemEqual((ItemStack) input, other, matchNBT, useTags);
-		} else if (input instanceof String) {
-			//TODO tags
-		} else if (input instanceof IRecipeInput) {
-			List<ItemStack> inputs = ((IRecipeInput) input).getAllStacks();
-			for (ItemStack stack : inputs) {
-				if (isItemEqual(stack, other, matchNBT, false)) {
-					return true;
-				}
-			}
-		}
-		return false;
 	}
 
 	public static int getPowerForDurabilityBar(ItemStack stack) {

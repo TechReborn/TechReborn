@@ -678,7 +678,7 @@
   "item.techreborn.painting_tool": "Malwerkzeug",
   "_comment17": "Gegenstände - Verschiedenes",
   "item.techreborn.cell": "Leere Zelle",
-  "item.techreborn.cell.fluid": "$fluid$ Zelle",
+  "item.techreborn.cell.fluid": "%s Zelle",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "Frequenz-Überträger",
   "item.techreborn.manual": "Tech-Reborn-Handbuch",

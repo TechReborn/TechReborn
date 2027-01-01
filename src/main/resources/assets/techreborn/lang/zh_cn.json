@@ -695,7 +695,7 @@
   "item.techreborn.painting_tool": "喷漆工具",
   "_comment17": "物品-杂项",
   "item.techreborn.cell": "空单元",
-  "item.techreborn.cell.fluid": "$fluid$单元",
+  "item.techreborn.cell.fluid": "%s单元",
   "item.techreborn.gps": "GPS",
   "item.techreborn.frequency_transmitter": "频率转换器",
   "item.techreborn.manual": "科技手册",

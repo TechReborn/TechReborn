@@ -26,12 +26,12 @@ package techreborn.blockentity.machine.tier3;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import reborncore.common.recipes.RecipeCrafter;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 import techreborn.blockentity.machine.GenericMachineBlockEntity;
 import techreborn.config.TechRebornConfig;
@@ -53,8 +53,8 @@ public class IndustrialCentrifugeBlockEntity extends GenericMachineBlockEntity i
 	public BuiltScreenHandler createScreenHandler(int syncID, final Player player) {
 		return new ScreenHandlerBuilder("centrifuge").player(player.getInventory()).inventory().hotbar()
 				.addInventory().blockEntity(this)
-				.filterSlot(1, 40, 54, stack -> ItemUtils.isItemEqual(stack, TRContent.Cells.EMPTY.getStack(), true, true))
-				.filterSlot(0, 40, 34, stack -> !ItemUtils.isItemEqual(stack, TRContent.Cells.EMPTY.getStack(), true, true))
+				.filterSlot(1, 40, 54, stack -> ItemStack.isSameItemSameComponents(stack, TRContent.Cells.EMPTY.getStack()))
+				.filterSlot(0, 40, 34, stack -> !ItemStack.isSameItemSameComponents(stack, TRContent.Cells.EMPTY.getStack()))
 				.outputSlot(2, 82, 44).outputSlot(3, 101, 25)
 				.outputSlot(4, 120, 44).outputSlot(5, 101, 63).energySlot(6, 8, 72).syncEnergyValue()
 				.syncCrafterValue().addInventory().create(this, syncID);

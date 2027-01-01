@@ -33,7 +33,6 @@ import reborncore.common.crafting.RebornRecipe;
 import reborncore.common.crafting.SizedIngredient;
 import reborncore.common.crafting.RecipeUtils;
 import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 
 import java.util.ArrayList;
@@ -41,7 +40,6 @@ import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -273,7 +271,7 @@ public class RecipeCrafter implements IUpgradeHandler {
 		if (inventory.getItem(slot).isEmpty()) {
 			return true;
 		}
-		if (ItemUtils.isItemEqual(inventory.getItem(slot), stack, true, true)) {
+		if (ItemStack.isSameItemSameComponents(inventory.getItem(slot), stack)) {
 			return stack.getCount() + inventory.getItem(slot).getCount() <= stack.getMaxStackSize();
 		}
 		return false;
@@ -500,10 +498,5 @@ public class RecipeCrafter implements IUpgradeHandler {
 	@Override
 	public boolean isMuffled() {
 		return parentUpgradeHandler.map(IUpgradeHandler::isMuffled).orElse(false);
-	}
-
-	@Nullable
-	private RegistryAccess getDynamicRegistryManager() {
-		return blockEntity.getLevel().registryAccess();
 	}
 }

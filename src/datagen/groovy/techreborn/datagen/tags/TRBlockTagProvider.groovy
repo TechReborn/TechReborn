@@ -119,11 +119,9 @@ class TRBlockTagProvider extends BlockTagsProvider {
 			.addOptional(Blocks.SOUL_SOIL)
 
 		builder(TRContent.BlockTags.OMNI_TOOL_MINEABLE)
+			.add(Blocks.COBWEB)
 			.addTag(TRContent.BlockTags.DRILL_MINEABLE)
 			.addOptionalTag(BlockTags.MINEABLE_WITH_AXE)
-		// TODO 1.20.5
-//			.addOptionalTag(FabricMineableTags.SHEARS_MINEABLE.id())
-//			.addOptionalTag(FabricMineableTags.SWORD_MINEABLE.id())
 
 		builder(BlockTags.MINEABLE_WITH_HOE)
 			.add(TRContent.RUBBER_LEAVES)

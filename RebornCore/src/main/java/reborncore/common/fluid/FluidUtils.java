@@ -35,7 +35,6 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -43,7 +42,6 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.NonNull;
-import reborncore.common.fluid.container.FluidInstance;
 import reborncore.common.util.Tank;
 
 import java.util.List;
@@ -145,14 +143,5 @@ public class FluidUtils {
 	public static boolean containsMatchingFluid(ItemStack stack, Predicate<Fluid> predicate) {
 		var fluidStorage = ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM);
 		return StorageUtil.findStoredResource(fluidStorage, variant -> predicate.test(variant.getFluid())) != null;
-	}
-
-	public static String getFluidName(FluidInstance fluidInstance) {
-		// TODO: use FluidVariantRendering
-		return getFluidName(fluidInstance.fluid());
-	}
-
-	public static String getFluidName(Fluid fluid) {
-		return Component.translatable(fluid.defaultFluidState().createLegacyBlock().getBlock().getDescriptionId()).getString();
 	}
 }

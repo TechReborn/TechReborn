@@ -42,7 +42,6 @@ import reborncore.common.network.clientbound.ScreenHandlerUpdatePayload;
 import reborncore.common.network.clientbound.ScreenHandlerUpdatePayload.UpdatedValue;
 import reborncore.common.screen.builder.SyncedObject;
 import reborncore.common.screen.builder.SyncedObjectType;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RangeUtil;
 
 import java.util.ArrayList;
@@ -225,7 +224,7 @@ public class BuiltScreenHandler extends AbstractContainerMenu {
 			int maxCount = Math.min(stackToShift.getMaxStackSize(), slot.getMaxStackSize());
 
 			if (!stackToShift.isEmpty() && slot.mayPlace(stackToShift)) {
-				if (ItemUtils.isItemEqual(stackInSlot, stackToShift, true, false)) {
+				if (ItemStack.isSameItemSameComponents(stackInSlot, stackToShift)) {
 					// Got 2 stacks that need merging
 					int freeStackSpace = maxCount - stackInSlot.getCount();
 					if (freeStackSpace > 0) {

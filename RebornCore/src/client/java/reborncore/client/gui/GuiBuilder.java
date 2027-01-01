@@ -26,6 +26,7 @@ package reborncore.client.gui;
 
 import com.google.common.collect.Lists;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -41,7 +42,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 import reborncore.api.IListInfoProvider;
 import reborncore.client.gui.config.GuiTab;
-import reborncore.common.fluid.FluidUtils;
 import reborncore.common.fluid.FluidValue;
 import reborncore.common.fluid.container.FluidInstance;
 import reborncore.common.powerSystem.PowerSystem;
@@ -356,18 +356,16 @@ public class GuiBuilder {
 		}
 	}
 
-	// TODO: change to double
-
 	/**
 	 * Draws energy output value and icon
 	 *
 	 * @param gui       {@link GuiBase} The GUI to draw on
 	 * @param x         {@code int} Top left corner where to place energy output
 	 * @param y         {@code int} Top left corner where to place energy output
-	 * @param maxOutput {@code int} Energy output value
+	 * @param maxOutput {@code double} Energy output value
 	 * @param layer     {@link GuiBase.Layer} The layer to draw on
 	 */
-	public void drawEnergyOutput(GuiGraphicsExtractor drawContext, RenderTarget gui, int x, int y, int maxOutput, GuiBase.Layer layer) {
+	public void drawEnergyOutput(GuiGraphicsExtractor drawContext, RenderTarget gui, int x, int y, double maxOutput, GuiBase.Layer layer) {
 		if (gui.hideGuiElements()) return;
 		Component text = Component.literal(PowerSystem.getLocalizedPowerNoSuffix(maxOutput))
 				.append(SPACE_TEXT)
@@ -535,7 +533,7 @@ public class GuiBuilder {
 						Component.literal(String.format("%s / %s", amount, maxCapacity))
 								.withStyle(ChatFormatting.GOLD)
 								.append(SPACE_TEXT)
-								.append(FluidUtils.getFluidName(fluid))
+								.append(FluidVariantAttributes.getName(fluid.fluidVariant()))
 				);
 			}
 

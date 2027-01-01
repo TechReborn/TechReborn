@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
@@ -60,7 +61,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
-import reborncore.common.fluid.FluidUtils;
 import reborncore.common.fluid.container.ItemFluidInfo;
 import techreborn.init.TRContent;
 import techreborn.init.TRDispenserBehavior;
@@ -136,7 +136,7 @@ public class CellItem extends Item implements ItemFluidInfo {
 	@Override
 	public Component getName(ItemStack itemStack) {
 		if (fluid != Fluids.EMPTY) {
-			return Component.literal(Component.translatable("item.techreborn.cell.fluid").getString().replace("$fluid$", FluidUtils.getFluidName(fluid)));
+			return Component.translatable("item.techreborn.cell.fluid", FluidVariantAttributes.getName(FluidVariant.of(fluid)));
 		}
 		return super.getName(itemStack);
 	}

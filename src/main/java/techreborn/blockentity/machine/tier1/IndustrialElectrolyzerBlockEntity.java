@@ -26,12 +26,12 @@ package techreborn.blockentity.machine.tier1;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import reborncore.common.recipes.RecipeCrafter;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 import techreborn.blockentity.machine.GenericMachineBlockEntity;
 import techreborn.config.TechRebornConfig;
@@ -56,7 +56,7 @@ public class IndustrialElectrolyzerBlockEntity extends GenericMachineBlockEntity
 		return new ScreenHandlerBuilder("industrialelectrolyzer").player(player.getInventory()).inventory().hotbar()
 				.addInventory().blockEntity(this)
 				.filterSlot(1, 47, 72, stack -> stack.getItem() instanceof CellItem)
-				.filterSlot(0, 81, 72, stack -> !ItemUtils.isItemEqual(stack, TRContent.Cells.EMPTY.getStack(), true, true))
+				.filterSlot(0, 81, 72, stack -> !ItemStack.isSameItemSameComponents(stack, TRContent.Cells.EMPTY.getStack()))
 				.outputSlot(2, 51, 24).outputSlot(3, 71, 24).outputSlot(4, 91, 24).outputSlot(5, 111, 24)
 				.energySlot(6, 8, 72).syncEnergyValue().syncCrafterValue().addInventory().create(this, syncID);
 	}

@@ -55,14 +55,6 @@ public class OmniToolItem extends Item implements RcEnergyItem, IToolHandler {
 		super(TRItemSettings.unbreakable(name).tool(TRToolMaterials.OMNI_TOOL, TRContent.BlockTags.OMNI_TOOL_MINEABLE, 3f, 1f, 0.0F));
 	}
 
-	// MiningToolItem
-	@Override
-	public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-		return Items.DIAMOND_AXE.isCorrectToolForDrops(stack, state) || Items.DIAMOND_SWORD.isCorrectToolForDrops(stack, state)
-				|| Items.DIAMOND_PICKAXE.isCorrectToolForDrops(stack, state) || Items.DIAMOND_SHOVEL.isCorrectToolForDrops(stack, state)
-				|| Items.SHEARS.isCorrectToolForDrops(stack, state);
-	}
-
 	@Override
 	public float getDestroySpeed(ItemStack stack, BlockState state) {
 		if (getStoredEnergy(stack) >= TechRebornConfig.omniToolCost.get()) {

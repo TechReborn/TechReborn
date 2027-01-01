@@ -24,16 +24,12 @@
 
 package reborncore.common.fluid;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.GsonHelper;
 import reborncore.common.util.FluidTextHelper;
 
 public record FluidValue(long rawValue) {
@@ -102,22 +98,4 @@ public record FluidValue(long rawValue) {
 	public String toString() {
 		return FluidTextHelper.getValueDisplay(this) + " Mb";
 	}
-
-	public static FluidValue parseFluidValue(JsonElement jsonElement) {
-		if (jsonElement.isJsonObject()) {
-			final JsonObject jsonObject = jsonElement.getAsJsonObject();
-			if (jsonObject.has("buckets")) {
-				int buckets = GsonHelper.getAsInt(jsonObject, "buckets");
-				return BUCKET.multiply(buckets);
-			} else if (jsonObject.has("droplets")) {
-				long droplets = GsonHelper.getAsLong(jsonObject, "droplets");
-				return new FluidValue(droplets);
-			}
-		} else if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-			// TODO add a warning here
-			return fromMillibuckets(jsonElement.getAsJsonPrimitive().getAsInt());
-		}
-		throw new JsonSyntaxException("Could not parse fluid value");
-	}
-
 }

@@ -47,7 +47,6 @@ import reborncore.common.crafting.RecipeUtils;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 import reborncore.common.util.StringUtils;
 import reborncore.common.util.Torus;
@@ -127,21 +126,18 @@ public class FusionControlComputerBlockEntity extends GenericMachineBlockEntity 
 	 *
 	 * @param stack {@link ItemStack} Stack to insert
 	 * @param slot  {@code int} Slot ID to check
-	 * @param tags  {@code boolean} Should we use tags
 	 * @return {@code boolean} Returns true if ItemStack will fit into slot
 	 */
-	public boolean canFitStack(ItemStack stack, int slot, boolean tags) {// Checks to see if it can
-		// fit the stack
+	public boolean canFitStack(ItemStack stack, int slot) {
 		if (stack.isEmpty()) {
 			return true;
 		}
-		if (inventory.getItem(slot).isEmpty()) {
+		ItemStack existing = inventory.getItem(slot);
+		if (existing.isEmpty()) {
 			return true;
 		}
-		if (ItemUtils.isItemEqual(inventory.getItem(slot), stack, true, tags)) {
-			return stack.getCount() + inventory.getItem(slot).getCount() <= stack.getMaxStackSize();
-		}
-		return false;
+		return ItemStack.isSameItemSameComponents(existing, stack)
+			&& stack.getCount() + existing.getCount() <= stack.getMaxStackSize();
 	}
 
 	/**
@@ -168,7 +164,7 @@ public class FusionControlComputerBlockEntity extends GenericMachineBlockEntity 
 	 */
 	private boolean validateRecipe(RecipeHolder<FusionReactorRecipe> entry) {
 		FusionReactorRecipe recipe = entry.value();
-		return hasAllInputs(recipe) && canFitStack(recipe.outputs().getFirst().create(), outputStackSlot, true);
+		return hasAllInputs(recipe) && canFitStack(recipe.outputs().getFirst().create(), outputStackSlot);
 	}
 
 	/**
@@ -319,7 +315,7 @@ public class FusionControlComputerBlockEntity extends GenericMachineBlockEntity 
 				}
 			} else if (craftingTickTime >= currentRecipe.time()) {
 				ItemStack result = currentRecipe.outputs().getFirst().create();
-				if (canFitStack(result, outputStackSlot, true)) {
+				if (canFitStack(result, outputStackSlot)) {
 					if (inventory.getItem(outputStackSlot).isEmpty()) {
 						inventory.setItem(outputStackSlot, result.copy());
 					} else {

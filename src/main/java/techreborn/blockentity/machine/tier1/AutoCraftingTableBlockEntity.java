@@ -56,7 +56,6 @@ import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
 import reborncore.common.screen.builder.ScreenHandlerBuilder;
-import reborncore.common.util.ItemUtils;
 import reborncore.common.util.RebornInventory;
 import techreborn.config.TechRebornConfig;
 import techreborn.init.ModSounds;
@@ -227,7 +226,7 @@ public class AutoCraftingTableBlockEntity extends PowerAcceptorBlockEntity
 		if (stack.isEmpty()) {
 			return true;
 		}
-		if (ItemUtils.isItemEqual(stack, output, true, true)) {
+		if (ItemStack.isSameItemSameComponents(stack, output)) {
 			return stack.getMaxStackSize() >= stack.getCount() + output.getCount();
 		}
 		return false;

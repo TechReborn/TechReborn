@@ -28,102 +28,68 @@ import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import techreborn.blockentity.GuiType;
-import techreborn.blockentity.generator.PlasmaGeneratorBlockEntity;
-import techreborn.blockentity.generator.SolarPanelBlockEntity;
-import techreborn.blockentity.generator.advanced.DieselGeneratorBlockEntity;
-import techreborn.blockentity.generator.advanced.GasTurbineBlockEntity;
-import techreborn.blockentity.generator.advanced.SemiFluidGeneratorBlockEntity;
-import techreborn.blockentity.generator.advanced.ThermalGeneratorBlockEntity;
-import techreborn.blockentity.generator.basic.SolidFuelGeneratorBlockEntity;
-import techreborn.blockentity.generator.nuclear.NuclearReactorBlockEntity;
-import techreborn.blockentity.machine.iron.IronAlloyFurnaceBlockEntity;
-import techreborn.blockentity.machine.iron.IronFurnaceBlockEntity;
-import techreborn.blockentity.machine.misc.ChargeOMatBlockEntity;
-import techreborn.blockentity.machine.multiblock.*;
-import techreborn.blockentity.machine.tier0.block.BlockBreakerBlockEntity;
-import techreborn.blockentity.machine.tier0.block.BlockPlacerBlockEntity;
-import techreborn.blockentity.machine.tier1.*;
-import techreborn.blockentity.machine.tier2.FishingStationBlockEntity;
-import techreborn.blockentity.machine.tier2.LaunchpadBlockEntity;
-import techreborn.blockentity.machine.tier2.PumpBlockEntity;
-import techreborn.blockentity.machine.tier3.ChunkLoaderBlockEntity;
-import techreborn.blockentity.machine.tier3.IndustrialCentrifugeBlockEntity;
-import techreborn.blockentity.machine.tier3.MatterFabricatorBlockEntity;
-import techreborn.blockentity.storage.energy.AdjustableSUBlockEntity;
-import techreborn.blockentity.storage.energy.HighVoltageSUBlockEntity;
-import techreborn.blockentity.storage.energy.LowVoltageSUBlockEntity;
-import techreborn.blockentity.storage.energy.MediumVoltageSUBlockEntity;
-import techreborn.blockentity.storage.energy.idsu.InterdimensionalSUBlockEntity;
-import techreborn.blockentity.storage.energy.lesu.LapotronicSUBlockEntity;
-import techreborn.blockentity.storage.fluid.TankUnitBaseBlockEntity;
-import techreborn.blockentity.storage.item.StorageUnitBaseBlockEntity;
 import techreborn.client.gui.*;
 
-import java.util.Objects;
-
-@SuppressWarnings("unused")
-public record ClientGuiType<T extends BlockEntity>(GuiType<T> guiType, GuiFactory<T> guiFactory) {
-	public static final ClientGuiType<AdjustableSUBlockEntity> AESU = register(GuiType.AESU, GuiAESU::new);
-	public static final ClientGuiType<IronAlloyFurnaceBlockEntity> ALLOY_FURNACE = register(GuiType.ALLOY_FURNACE, GuiAlloyFurnace::new);
-	public static final ClientGuiType<AlloySmelterBlockEntity> ALLOY_SMELTER = register(GuiType.ALLOY_SMELTER, GuiAlloySmelter::new);
-	public static final ClientGuiType<AssemblingMachineBlockEntity> ASSEMBLING_MACHINE = register(GuiType.ASSEMBLING_MACHINE, GuiAssemblingMachine::new);
-	public static final ClientGuiType<LowVoltageSUBlockEntity> LOW_VOLTAGE_SU = register(GuiType.LOW_VOLTAGE_SU, GuiBatbox::new);
-	public static final ClientGuiType<AutoCraftingTableBlockEntity> AUTO_CRAFTING_TABLE = register(GuiType.AUTO_CRAFTING_TABLE, GuiAutoCrafting::new);
-	public static final ClientGuiType<IndustrialBlastFurnaceBlockEntity> BLAST_FURNACE = register(GuiType.BLAST_FURNACE, GuiBlastFurnace::new);
-	public static final ClientGuiType<IndustrialCentrifugeBlockEntity> CENTRIFUGE = register(GuiType.CENTRIFUGE, GuiCentrifuge::new);
-	public static final ClientGuiType<ChargeOMatBlockEntity> CHARGEBENCH = register(GuiType.CHARGEBENCH, GuiChargeBench::new);
-	public static final ClientGuiType<ChemicalReactorBlockEntity> CHEMICAL_REACTOR = register(GuiType.CHEMICAL_REACTOR, GuiChemicalReactor::new);
-	public static final ClientGuiType<ChunkLoaderBlockEntity> CHUNK_LOADER = register(GuiType.CHUNK_LOADER, GuiChunkLoader::new);
-	public static final ClientGuiType<CompressorBlockEntity> COMPRESSOR = register(GuiType.COMPRESSOR, GuiCompressor::new);
-	public static final ClientGuiType<DieselGeneratorBlockEntity> DIESEL_GENERATOR = register(GuiType.DIESEL_GENERATOR, GuiDieselGenerator::new);
-	public static final ClientGuiType<DistillationTowerBlockEntity> DISTILLATION_TOWER = register(GuiType.DISTILLATION_TOWER, GuiDistillationTower::new);
-	public static final ClientGuiType<ElectricFurnaceBlockEntity> ELECTRIC_FURNACE = register(GuiType.ELECTRIC_FURNACE, GuiElectricFurnace::new);
-	public static final ClientGuiType<ExtractorBlockEntity> EXTRACTOR = register(GuiType.EXTRACTOR, GuiExtractor::new);
-	public static final ClientGuiType<GrinderBlockEntity> GRINDER = register(GuiType.GRINDER, GuiGrinder::new);
-	public static final ClientGuiType<FusionControlComputerBlockEntity> FUSION_CONTROLLER = register(GuiType.FUSION_CONTROLLER, GuiFusionReactor::new);
-	public static final ClientGuiType<GasTurbineBlockEntity> GAS_TURBINE = register(GuiType.GAS_TURBINE, GuiGasTurbine::new);
-	public static final ClientGuiType<SolidFuelGeneratorBlockEntity> GENERATOR = register(GuiType.GENERATOR, GuiGenerator::new);
-	public static final ClientGuiType<HighVoltageSUBlockEntity> HIGH_VOLTAGE_SU = register(GuiType.HIGH_VOLTAGE_SU, GuiMFSU::new);
-	public static final ClientGuiType<InterdimensionalSUBlockEntity> IDSU = register(GuiType.IDSU, GuiIDSU::new);
-	public static final ClientGuiType<ImplosionCompressorBlockEntity> IMPLOSION_COMPRESSOR = register(GuiType.IMPLOSION_COMPRESSOR, GuiImplosionCompressor::new);
-	public static final ClientGuiType<IndustrialElectrolyzerBlockEntity> INDUSTRIAL_ELECTROLYZER = register(GuiType.INDUSTRIAL_ELECTROLYZER, GuiIndustrialElectrolyzer::new);
-	public static final ClientGuiType<IndustrialGrinderBlockEntity> INDUSTRIAL_GRINDER = register(GuiType.INDUSTRIAL_GRINDER, GuiIndustrialGrinder::new);
-	public static final ClientGuiType<LapotronicSUBlockEntity> LESU = register(GuiType.LESU, GuiLESU::new);
-	public static final ClientGuiType<MatterFabricatorBlockEntity> MATTER_FABRICATOR = register(GuiType.MATTER_FABRICATOR, GuiMatterFabricator::new);
-	public static final ClientGuiType<MediumVoltageSUBlockEntity> MEDIUM_VOLTAGE_SU = register(GuiType.MEDIUM_VOLTAGE_SU, GuiMFE::new);
-	public static final ClientGuiType<PlasmaGeneratorBlockEntity> PLASMA_GENERATOR = register(GuiType.PLASMA_GENERATOR, GuiPlasmaGenerator::new);
-	public static final ClientGuiType<IronFurnaceBlockEntity> IRON_FURNACE = register(GuiType.IRON_FURNACE, GuiIronFurnace::new);
-	public static final ClientGuiType<StorageUnitBaseBlockEntity> STORAGE_UNIT = register(GuiType.STORAGE_UNIT, GuiStorageUnit::new);
-	public static final ClientGuiType<TankUnitBaseBlockEntity> TANK_UNIT = register(GuiType.TANK_UNIT, GuiTankUnit::new);
-	public static final ClientGuiType<RecyclerBlockEntity> RECYCLER = register(GuiType.RECYCLER, GuiRecycler::new);
-	public static final ClientGuiType<RollingMachineBlockEntity> ROLLING_MACHINE = register(GuiType.ROLLING_MACHINE, GuiRollingMachine::new);
-	public static final ClientGuiType<IndustrialSawmillBlockEntity> SAWMILL = register(GuiType.SAWMILL, GuiIndustrialSawmill::new);
-	public static final ClientGuiType<ScrapboxinatorBlockEntity> SCRAPBOXINATOR = register(GuiType.SCRAPBOXINATOR, GuiScrapboxinator::new);
-	public static final ClientGuiType<SolarPanelBlockEntity> SOLAR_PANEL = register(GuiType.SOLAR_PANEL, GuiSolar::new);
-	public static final ClientGuiType<SemiFluidGeneratorBlockEntity> SEMIFLUID_GENERATOR = register(GuiType.SEMIFLUID_GENERATOR, GuiSemifluidGenerator::new);
-	public static final ClientGuiType<ThermalGeneratorBlockEntity> THERMAL_GENERATOR = register(GuiType.THERMAL_GENERATOR, GuiThermalGenerator::new);
-	public static final ClientGuiType<VacuumFreezerBlockEntity> VACUUM_FREEZER = register(GuiType.VACUUM_FREEZER, GuiVacuumFreezer::new);
-	public static final ClientGuiType<SolidCanningMachineBlockEntity> SOLID_CANNING_MACHINE = register(GuiType.SOLID_CANNING_MACHINE, GuiSolidCanningMachine::new);
-	public static final ClientGuiType<WireMillBlockEntity> WIRE_MILL = register(GuiType.WIRE_MILL, GuiWireMill::new);
-	public static final ClientGuiType<GreenhouseControllerBlockEntity> GREENHOUSE_CONTROLLER = register(GuiType.GREENHOUSE_CONTROLLER, GuiGreenhouseController::new);
-	public static final ClientGuiType<FluidReplicatorBlockEntity> FLUID_REPLICATOR = register(GuiType.FLUID_REPLICATOR, GuiFluidReplicator::new);
-	public static final ClientGuiType<PlayerDetectorBlockEntity> PLAYER_DETECTOR = register(GuiType.PLAYER_DETECTOR, GuiPlayerDetector::new);
-	public static final ClientGuiType<BlockBreakerBlockEntity> BLOCK_BREAKER = register(GuiType.BLOCK_BREAKER, GuiBlockBreaker::new);
-	public static final ClientGuiType<BlockPlacerBlockEntity> BLOCK_PLACER = register(GuiType.BLOCK_PLACER, GuiBlockPlacer::new);
-	public static final ClientGuiType<LaunchpadBlockEntity> LAUNCHPAD = register(GuiType.LAUNCHPAD, GuiLaunchpad::new);
-	public static final ClientGuiType<ElevatorBlockEntity> ELEVATOR = register(GuiType.ELEVATOR, GuiElevator::new);
-	public static final ClientGuiType<FishingStationBlockEntity> FISHING_STATION = register(GuiType.FISHING_STATION, GuiFishingStation::new);
-	public static final ClientGuiType<PumpBlockEntity> PUMP = register(GuiType.PUMP, GuiPump::new);
-	public static final ClientGuiType<NuclearReactorBlockEntity> NUCLEAR_REACTOR = register(GuiType.NUCLEAR_REACTOR, GuiNuclearReactor::new);
-
-	public static <T extends BlockEntity> ClientGuiType<T> register(GuiType<T> type, GuiFactory<T> factory) {
-		return new ClientGuiType<>(type, factory);
+final class ClientGuiType {
+	private ClientGuiType() {
 	}
 
-	public ClientGuiType(GuiType<T> guiType, GuiFactory<T> guiFactory) {
-		this.guiType = Objects.requireNonNull(guiType);
-		this.guiFactory = Objects.requireNonNull(guiFactory);
+	static void registerScreens() {
+		register(GuiType.AESU, GuiAESU::new);
+		register(GuiType.ALLOY_FURNACE, GuiAlloyFurnace::new);
+		register(GuiType.ALLOY_SMELTER, GuiAlloySmelter::new);
+		register(GuiType.ASSEMBLING_MACHINE, GuiAssemblingMachine::new);
+		register(GuiType.LOW_VOLTAGE_SU, GuiBatbox::new);
+		register(GuiType.AUTO_CRAFTING_TABLE, GuiAutoCrafting::new);
+		register(GuiType.BLAST_FURNACE, GuiBlastFurnace::new);
+		register(GuiType.CENTRIFUGE, GuiCentrifuge::new);
+		register(GuiType.CHARGEBENCH, GuiChargeBench::new);
+		register(GuiType.CHEMICAL_REACTOR, GuiChemicalReactor::new);
+		register(GuiType.CHUNK_LOADER, GuiChunkLoader::new);
+		register(GuiType.COMPRESSOR, GuiCompressor::new);
+		register(GuiType.DIESEL_GENERATOR, GuiDieselGenerator::new);
+		register(GuiType.DISTILLATION_TOWER, GuiDistillationTower::new);
+		register(GuiType.ELECTRIC_FURNACE, GuiElectricFurnace::new);
+		register(GuiType.EXTRACTOR, GuiExtractor::new);
+		register(GuiType.GRINDER, GuiGrinder::new);
+		register(GuiType.FUSION_CONTROLLER, GuiFusionReactor::new);
+		register(GuiType.GAS_TURBINE, GuiGasTurbine::new);
+		register(GuiType.GENERATOR, GuiGenerator::new);
+		register(GuiType.HIGH_VOLTAGE_SU, GuiMFSU::new);
+		register(GuiType.IDSU, GuiIDSU::new);
+		register(GuiType.IMPLOSION_COMPRESSOR, GuiImplosionCompressor::new);
+		register(GuiType.INDUSTRIAL_ELECTROLYZER, GuiIndustrialElectrolyzer::new);
+		register(GuiType.INDUSTRIAL_GRINDER, GuiIndustrialGrinder::new);
+		register(GuiType.LESU, GuiLESU::new);
+		register(GuiType.MATTER_FABRICATOR, GuiMatterFabricator::new);
+		register(GuiType.MEDIUM_VOLTAGE_SU, GuiMFE::new);
+		register(GuiType.PLASMA_GENERATOR, GuiPlasmaGenerator::new);
+		register(GuiType.IRON_FURNACE, GuiIronFurnace::new);
+		register(GuiType.STORAGE_UNIT, GuiStorageUnit::new);
+		register(GuiType.TANK_UNIT, GuiTankUnit::new);
+		register(GuiType.RECYCLER, GuiRecycler::new);
+		register(GuiType.ROLLING_MACHINE, GuiRollingMachine::new);
+		register(GuiType.SAWMILL, GuiIndustrialSawmill::new);
+		register(GuiType.SCRAPBOXINATOR, GuiScrapboxinator::new);
+		register(GuiType.SOLAR_PANEL, GuiSolar::new);
+		register(GuiType.SEMIFLUID_GENERATOR, GuiSemifluidGenerator::new);
+		register(GuiType.THERMAL_GENERATOR, GuiThermalGenerator::new);
+		register(GuiType.VACUUM_FREEZER, GuiVacuumFreezer::new);
+		register(GuiType.SOLID_CANNING_MACHINE, GuiSolidCanningMachine::new);
+		register(GuiType.WIRE_MILL, GuiWireMill::new);
+		register(GuiType.GREENHOUSE_CONTROLLER, GuiGreenhouseController::new);
+		register(GuiType.FLUID_REPLICATOR, GuiFluidReplicator::new);
+		register(GuiType.PLAYER_DETECTOR, GuiPlayerDetector::new);
+		register(GuiType.BLOCK_BREAKER, GuiBlockBreaker::new);
+		register(GuiType.BLOCK_PLACER, GuiBlockPlacer::new);
+		register(GuiType.LAUNCHPAD, GuiLaunchpad::new);
+		register(GuiType.ELEVATOR, GuiElevator::new);
+		register(GuiType.FISHING_STATION, GuiFishingStation::new);
+		register(GuiType.PUMP, GuiPump::new);
+		register(GuiType.NUCLEAR_REACTOR, GuiNuclearReactor::new);
+	}
 
-		Registry.register(BuiltInClientRegistries.MENU_SCREEN, guiType.getIdentifier(), guiFactory);
+	private static <T extends BlockEntity> void register(GuiType<T> type, GuiFactory<T> factory) {
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, type.getIdentifier(), factory);
 	}
 }

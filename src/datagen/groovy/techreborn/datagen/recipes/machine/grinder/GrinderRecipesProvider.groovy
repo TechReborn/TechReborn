@@ -435,252 +435,252 @@ class GrinderRecipesProvider extends TechRebornRecipesProvider {
 		offerGrinderRecipe {
 			power 2
 			time 220
-			ingredients stack("minecraft:glowstone")
-			outputs stack("minecraft:glowstone_dust", 4)
+			ingredients Items.GLOWSTONE
+			outputs stack(Items.GLOWSTONE_DUST, 4)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
-			ingredients stack("minecraft:netherrack")
-			outputs stack("techreborn:netherrack_dust")
+			ingredients Items.NETHERRACK
+			outputs TRContent.Dusts.NETHERRACK
 		}
 		offerGrinderRecipe {
 			power 2
 			time 180
-			ingredients stack("minecraft:gravel")
-			outputs stack("minecraft:sand")
+			ingredients Items.GRAVEL
+			outputs Items.SAND
 		}
 		offerGrinderRecipe {
 			power 2
 			time 220
 			ingredients TRConventionalTags.SPHALERITE_ORES
-			outputs stack("techreborn:sphalerite_dust", 2)
+			outputs stack(TRContent.Dusts.SPHALERITE, 2)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 100
 			ingredients TRContent.ItemTags.CALCITE_SMALL_DUST_MATERIAL
-			outputs stack("techreborn:calcite_small_dust")
+			outputs TRContent.SmallDusts.CALCITE
 		}
 		offerGrinderRecipe {
 			power 2
 			time 300
-			ingredients stack("minecraft:shroomlight")
-			outputs stack("techreborn:glowstone_small_dust", 2)
+			ingredients Items.SHROOMLIGHT
+			outputs stack(TRContent.SmallDusts.GLOWSTONE, 2)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 170
-			ingredients stack("minecraft:bone")
-			outputs stack("minecraft:bone_meal", 6)
+			ingredients Items.BONE
+			outputs stack(Items.BONE_MEAL, 6)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 180
 			ingredients TRContent.ItemTags.GRAVEL_MATERIAL
-			outputs stack("minecraft:gravel")
+			outputs Items.GRAVEL
 		}
 		offerGrinderRecipe {
 			power 3
 			time 300
 			ingredients ItemTags.WOOL
-			outputs stack("minecraft:string", 4)
+			outputs stack(Items.STRING, 4)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 400
 			ingredients TRConventionalTags.FROGLIGHTS
-			outputs stack("minecraft:prismarine_crystals", 2)
+			outputs stack(Items.PRISMARINE_CRYSTALS, 2)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 400
-			ingredients stack("minecraft:sea_lantern")
-			outputs stack("minecraft:prismarine_crystals", 4)
+			ingredients Items.SEA_LANTERN
+			outputs stack(Items.PRISMARINE_CRYSTALS, 4)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 180
-			ingredients stack("minecraft:clay_ball")
-			outputs stack("techreborn:clay_dust")
+			ingredients Items.CLAY_BALL
+			outputs TRContent.Dusts.CLAY
 		}
 		offerGrinderRecipe {
 			power 4
 			time 270
 			ingredients TRConventionalTags.PYRITE_ORES
-			outputs stack("techreborn:pyrite_dust", 2)
+			outputs stack(TRContent.Dusts.PYRITE, 2)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
-			ingredients stack("minecraft:blaze_rod")
-			outputs stack("minecraft:blaze_powder", 4)
+			ingredients Items.BLAZE_ROD
+			outputs stack(Items.BLAZE_POWDER, 4)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 150
-			ingredients stack("minecraft:glow_berries", 4)
-			outputs stack("techreborn:glowstone_small_dust")
+			ingredients stack(Items.GLOW_BERRIES, 4)
+			outputs TRContent.SmallDusts.GLOWSTONE
 		}
 		offerGrinderRecipe {
 			power 4
 			time 270
-			ingredients stack("minecraft:andesite")
-			outputs stack("techreborn:andesite_dust", 2)
+			ingredients Items.ANDESITE
+			outputs stack(TRContent.Dusts.ANDESITE, 2)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 270
 			ingredients TRConventionalTags.CINNABAR_ORES
-			outputs stack("techreborn:cinnabar_dust", 2)
+			outputs stack(TRContent.Dusts.CINNABAR, 2)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 220
 			ingredients TRConventionalTags.SODALITE_ORES
-			outputs stack("techreborn:sodalite_dust", 2)
+			outputs stack(TRContent.Dusts.SODALITE, 2)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
-			ingredients stack("minecraft:ender_pearl")
-			outputs stack("techreborn:ender_pearl_dust", 2)
+			ingredients Items.ENDER_PEARL
+			outputs stack(TRContent.Dusts.ENDER_PEARL, 2)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
-			ingredients stack("minecraft:ender_eye")
-			outputs stack("techreborn:ender_eye_dust", 2)
+			ingredients Items.ENDER_EYE
+			outputs stack(TRContent.Dusts.ENDER_EYE, 2)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
 			ingredients TRConventionalTags.SPONGES
-			outputs stack("techreborn:sponge_piece", 5)
+			outputs stack(TRContent.Parts.SPONGE_PIECE, 5)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
-			ingredients stack("minecraft:crimson_nylium")
-			outputs stack("techreborn:netherrack_dust")
+			ingredients Items.CRIMSON_NYLIUM
+			outputs TRContent.Dusts.NETHERRACK
 		}
 		offerGrinderRecipe {
 			power 2
 			time 400
 			ingredients TRContent.ItemTags.CALCITE_DUST_MATERIAL
-			outputs stack("techreborn:calcite_dust")
+			outputs TRContent.Dusts.CALCITE
 		}
 		offerGrinderRecipe {
 			power 4
 			time 270
-			ingredients stack("minecraft:amethyst_block")
-			outputs stack("techreborn:amethyst_dust", 2)
+			ingredients Items.AMETHYST_BLOCK
+			outputs stack(TRContent.Dusts.AMETHYST, 2)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 500
-			ingredients stack("minecraft:conduit")
-			outputs stack("techreborn:calcite_dust", 2)
+			ingredients Items.CONDUIT
+			outputs stack(TRContent.Dusts.CALCITE, 2)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 270
 			ingredients TRConventionalTags.BAUXITE_ORES
-			outputs stack("techreborn:bauxite_dust", 2)
+			outputs stack(TRContent.Dusts.BAUXITE, 2)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
-			ingredients stack("minecraft:end_stone")
-			outputs stack("techreborn:endstone_dust")
+			ingredients Items.END_STONE
+			outputs TRContent.Dusts.ENDSTONE
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
-			ingredients stack("minecraft:ancient_debris")
-			outputs stack("minecraft:netherite_scrap", 2)
+			ingredients Items.ANCIENT_DEBRIS
+			outputs stack(Items.NETHERITE_SCRAP, 2)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 1440
-			ingredients stack("minecraft:diorite")
-			outputs stack("techreborn:diorite_dust")
+			ingredients Items.DIORITE
+			outputs TRContent.Dusts.DIORITE
 		}
 		offerGrinderRecipe {
 			power 2
 			time 270
 			ingredients TRConventionalTags.GALENA_ORES
-			outputs stack("techreborn:galena_dust", 2)
+			outputs stack(TRContent.Dusts.GALENA, 2)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 220
 			ingredients TRConventionalTags.SULFUR_ORES
-			outputs stack("techreborn:sulfur_dust", 2)
+			outputs stack(TRContent.Dusts.SULFUR, 2)
 			condition ResourceConditions.tagsPopulated(TRConventionalTags.SULFUR_ORES)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 200
 			ingredients TRConventionalTags.SULFURS
-			outputs stack("techreborn:sulfur_dust")
+			outputs TRContent.Dusts.SULFUR
 			condition ResourceConditions.tagsPopulated(TRConventionalTags.SULFURS)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 400
-			ingredients stack("minecraft:prismarine_bricks")
-			outputs stack("minecraft:prismarine_shard", 7)
+			ingredients Items.PRISMARINE_BRICKS
+			outputs stack(Items.PRISMARINE_SHARD, 7)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 180
 			ingredients TRConventionalTags.LIMESTORE
-			outputs stack("techreborn:marble_dust")
+			outputs TRContent.Dusts.MARBLE
 			condition ResourceConditions.tagsPopulated(TRConventionalTags.LIMESTORE)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 270
-			ingredients stack("minecraft:granite")
-			outputs stack("techreborn:granite_dust", 2)
+			ingredients Items.GRANITE
+			outputs stack(TRContent.Dusts.GRANITE, 2)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 180
 			ingredients TRConventionalTags.MARBLE
-			outputs stack("techreborn:marble_dust")
+			outputs TRContent.Dusts.MARBLE
 			condition ResourceConditions.tagsPopulated(TRConventionalTags.MARBLE)
 		}
 		offerGrinderRecipe {
 			power 6
 			time 400
-			ingredients stack("minecraft:obsidian")
-			outputs stack("techreborn:obsidian_dust", 4)
+			ingredients Items.OBSIDIAN
+			outputs stack(TRContent.Dusts.OBSIDIAN, 4)
 		}
 		offerGrinderRecipe {
 			power 4
 			time 200
-			ingredients stack("minecraft:warped_nylium")
-			outputs stack("techreborn:netherrack_dust")
+			ingredients Items.WARPED_NYLIUM
+			outputs TRContent.Dusts.NETHERRACK
 		}
 		offerGrinderRecipe {
 			power 2
 			time 400
-			ingredients stack("minecraft:prismarine")
-			outputs stack("minecraft:prismarine_shard", 3)
+			ingredients Items.PRISMARINE
+			outputs stack(Items.PRISMARINE_SHARD, 3)
 		}
 		offerGrinderRecipe {
 			power 2
 			time 270
-			ingredients stack("minecraft:flint")
-			outputs stack("techreborn:flint_dust")
+			ingredients Items.FLINT
+			outputs TRContent.Dusts.FLINT
 		}
 		offerGrinderRecipe {
 			power 2
 			time 180
 			ingredients TRConventionalTags.BASALT
-			outputs stack("techreborn:basalt_dust")
+			outputs TRContent.Dusts.BASALT
 		}
 		offerGrinderRecipe {
 			power 2
