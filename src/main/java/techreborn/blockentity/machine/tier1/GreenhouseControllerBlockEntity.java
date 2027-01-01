@@ -268,6 +268,11 @@ public class GreenhouseControllerBlockEntity extends PowerAcceptorBlockEntity
 
 	// MachineBaseBlockEntity
 	@Override
+	public boolean hasMultiblock() {
+		return true;
+	}
+
+	@Override
 	public void writeMultiblock(MultiblockWriter writer) {
 		BlockState lamp = TRContent.Machine.LAMP_INCANDESCENT.block.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN);
 		BlockState crop = Blocks.CACTUS.defaultBlockState();
