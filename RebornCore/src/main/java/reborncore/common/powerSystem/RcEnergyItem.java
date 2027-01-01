@@ -98,7 +98,7 @@ public interface RcEnergyItem extends SimpleEnergyItem, FabricItem {
 	private int getUnbreakingLevel(ItemStack stack) {
 		ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
 		for (Holder<Enchantment> entry : enchantments.keySet()) {
-			if (entry.unwrapKey().equals(Enchantments.UNBREAKING)) {
+			if (entry.is(Enchantments.UNBREAKING)) {
 				return enchantments.getLevel(entry);
 			}
 		}
