@@ -24,6 +24,8 @@
 
 package reborncore.common.blockentity;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -33,13 +35,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.util.StringRepresentable;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
 public class FluidConfiguration {
+	public static final Codec<FluidConfiguration> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+		Codec.unboundedMap(Direction.CODEC, ExtractConfig.CODEC).fieldOf("sides").forGetter(FluidConfiguration::sideModes),
+		Codec.BOOL.optionalFieldOf("input", false).forGetter(FluidConfiguration::autoInput),
+		Codec.BOOL.optionalFieldOf("output", false).forGetter(FluidConfiguration::autoOutput)
+	).apply(instance, FluidConfiguration::fromModes));
+
 	private static final StreamCodec<ByteBuf, Map<Direction, FluidConfig>> SIDE_MAP_PACKET_CODEC = ByteBufCodecs.map(
 		HashMap::new,
 		Direction.STREAM_CODEC,
@@ -58,11 +65,6 @@ public class FluidConfiguration {
 	public FluidConfiguration() {
 		sideMap = new HashMap<>();
 		Arrays.stream(Direction.values()).forEach(facing -> sideMap.put(facing, new FluidConfig(facing)));
-	}
-
-	public FluidConfiguration(ValueInput view) {
-		sideMap = new HashMap<>();
-		read(view);
 	}
 
 	private FluidConfiguration(Map<Direction, FluidConfig> sideMap, boolean input, boolean output) {
@@ -137,21 +139,18 @@ public class FluidConfiguration {
 		this.output = output;
 	}
 
-	public void write(ValueOutput view) {
-		Arrays.stream(Direction.values()).forEach(facing -> sideMap.get(facing).write(view.child("side_" + facing.ordinal())));
-		view.putBoolean("input", input);
-		view.putBoolean("output", output);
+	static FluidConfiguration fromModes(Map<Direction, ExtractConfig> modes, boolean input, boolean output) {
+		FluidConfiguration config = new FluidConfiguration();
+		modes.forEach((side, mode) -> config.sideMap.get(side).ioConfig = mode);
+		config.input = input;
+		config.output = output;
+		return config;
 	}
 
-	public void read(ValueInput view) {
-		sideMap.clear();
-		Arrays.stream(Direction.values()).forEach(facing -> {
-			view.child("side_" + facing.ordinal()).ifPresent(config -> {
-				sideMap.put(facing, new FluidConfig(config));
-			});
-		});
-		input = view.getBooleanOr("input", false);
-		output = view.getBooleanOr("output", false);
+	private Map<Direction, ExtractConfig> sideModes() {
+		Map<Direction, ExtractConfig> modes = new EnumMap<>(Direction.class);
+		sideMap.forEach((side, config) -> modes.put(side, config.getIoConfig()));
+		return modes;
 	}
 
 	public static class FluidConfig {
@@ -174,10 +173,6 @@ public class FluidConfiguration {
 			this.ioConfig = ioConfig;
 		}
 
-		public FluidConfig(ValueInput view) {
-			read(view);
-		}
-
 		public Direction getSide() {
 			return side;
 		}
@@ -185,24 +180,15 @@ public class FluidConfiguration {
 		public ExtractConfig getIoConfig() {
 			return ioConfig;
 		}
-
-		public void write(ValueOutput view) {
-			view.putInt("side", side.ordinal());
-			view.putInt("config", ioConfig.ordinal());
-		}
-
-		public void read(ValueInput view) {
-			side = Direction.values()[view.getIntOr("side", 0)];
-			ioConfig = FluidConfiguration.ExtractConfig.values()[view.getIntOr("config", 0)];
-		}
 	}
 
-	public enum ExtractConfig {
+	public enum ExtractConfig implements StringRepresentable {
 		NONE(false, false),
 		INPUT(false, true),
 		OUTPUT(true, false),
 		ALL(true, true);
 
+		public static final Codec<ExtractConfig> CODEC = StringRepresentable.fromEnum(ExtractConfig::values);
 		public static final StreamCodec<ByteBuf, ExtractConfig> PACKET_CODEC = ByteBufCodecs.INT
 			.map(integer -> ExtractConfig.values()[integer], Enum::ordinal);
 
@@ -212,6 +198,11 @@ public class FluidConfiguration {
 		ExtractConfig(boolean extract, boolean insert) {
 			this.extract = extract;
 			this.insert = insert;
+		}
+
+		@Override
+		public String getSerializedName() {
+			return name().toLowerCase(Locale.ROOT);
 		}
 
 		public boolean isExtract() {

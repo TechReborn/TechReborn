@@ -25,23 +25,22 @@
 package reborncore.common.blockentity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.apache.commons.lang3.Validate;
 import org.jspecify.annotations.Nullable;
 import reborncore.common.util.RebornInventory;
@@ -52,25 +51,30 @@ import java.util.stream.Collectors;
 import static reborncore.RebornCore.LOGGER;
 
 public class SlotConfiguration {
+	public static final Codec<SlotConfiguration> CODEC = SlotConfigHolder.CODEC.listOf()
+		.fieldOf("slots").codec()
+		.xmap(SlotConfiguration::new, SlotConfiguration::getSlotDetails);
+
 	public static final StreamCodec<ByteBuf, SlotConfiguration> PACKET_CODEC = SlotConfigHolder.PACKET_CODEC
 		.apply(ByteBufCodecs.list())
 		.map(SlotConfiguration::new, SlotConfiguration::getSlotDetails);
 
-	List<SlotConfigHolder> slotDetails = new ArrayList<>();
+	private final List<SlotConfigHolder> slotDetails;
 
 	@Nullable
 	Container inventory;
 
 	public SlotConfiguration(RebornInventory<?> inventory) {
 		this.inventory = inventory;
+		this.slotDetails = new ArrayList<>(inventory.getContainerSize());
 
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
-			updateSlotDetails(new SlotConfigHolder(i));
+			slotDetails.add(new SlotConfigHolder(i));
 		}
 	}
 
-	private SlotConfiguration(List<SlotConfigHolder> slotDetails) {
-		this.slotDetails = slotDetails;
+	SlotConfiguration(List<SlotConfigHolder> slotDetails) {
+		this.slotDetails = new ArrayList<>(slotDetails);
 		this.inventory = null;
 	}
 
@@ -91,10 +95,6 @@ public class SlotConfiguration {
 		if (!machineBase.getLevel().isClientSide() && machineBase.getLevel().getGameTime() % machineBase.slotTransferSpeed() == 0) {
 			getSlotDetails().forEach(slotConfigHolder -> slotConfigHolder.handleItemIO(machineBase));
 		}
-	}
-
-	public SlotConfiguration(ValueInput view) {
-		read(view);
 	}
 
 	public List<SlotConfigHolder> getSlotDetails() {
@@ -130,23 +130,17 @@ public class SlotConfiguration {
 		return slotDetails.stream().map(slotConfigHolder -> slotConfigHolder.getSideDetail(facing)).collect(Collectors.toList());
 	}
 
-	public void write(ValueOutput view) {
-		view.putInt("size", slotDetails.size());
-		for (int i = 0; i < slotDetails.size(); i++) {
-			slotDetails.get(i).write(view.child("slot_" + i));
-		}
-	}
-
-	public void read(ValueInput view) {
-		int size = view.getIntOr("size", 0);
-		for (int i = 0; i < size; i++) {
-			view.child("slot_" + i).ifPresent(slot -> {
-				updateSlotDetails(new SlotConfigHolder(slot));
-			});
-		}
-	}
-
 	public static class SlotConfigHolder {
+		public static final Codec<SlotConfigHolder> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			ExtraCodecs.NON_NEGATIVE_INT.fieldOf("slot").forGetter(SlotConfigHolder::getSlotID),
+			Codec.unboundedMap(Direction.CODEC, ExtractConfig.CODEC).fieldOf("sides").forGetter(SlotConfigHolder::sideModes),
+			Codec.BOOL.optionalFieldOf("input", false).forGetter(SlotConfigHolder::autoInput),
+			Codec.BOOL.optionalFieldOf("output", false).forGetter(SlotConfigHolder::autoOutput),
+			Codec.BOOL.optionalFieldOf("filter", false).forGetter(SlotConfigHolder::filter),
+			Direction.CODEC.optionalFieldOf("first").forGetter(holder -> Optional.ofNullable(holder.first)),
+			Direction.CODEC.optionalFieldOf("last").forGetter(holder -> Optional.ofNullable(holder.last))
+		).apply(instance, SlotConfigHolder::fromModes));
+
 		public static final StreamCodec<ByteBuf, SlotConfigHolder> PACKET_CODEC = StreamCodec.composite(
 			ByteBufCodecs.INT, SlotConfigHolder::getSlotID,
 			ByteBufCodecs.map(HashMap::new, Direction.STREAM_CODEC, SlotConfig.PACKET_CODEC), SlotConfigHolder::getSideMap,
@@ -178,14 +172,22 @@ public class SlotConfiguration {
 			Arrays.stream(Direction.values()).forEach(facing -> sideMap.put(facing, new SlotConfig(facing, slotID)));
 		}
 
-		public SlotConfigHolder(ValueInput view) {
-			sideMap = new HashMap<>();
-			read(view);
-			Validate.isTrue(Arrays.stream(Direction.values())
-								.map(enumFacing -> sideMap.get(enumFacing))
-								.noneMatch(Objects::isNull),
-							"sideMap failed to load from nbt"
-			);
+		private static SlotConfigHolder fromModes(int slot, Map<Direction, ExtractConfig> modes, boolean input,
+				boolean output, boolean filter, Optional<Direction> first, Optional<Direction> last) {
+			SlotConfigHolder holder = new SlotConfigHolder(slot);
+			modes.forEach((side, mode) -> holder.sideMap.get(side).slotIO = new SlotIO(mode));
+			holder.input = input;
+			holder.output = output;
+			holder.filter = filter;
+			holder.first = first.orElse(null);
+			holder.last = last.orElse(null);
+			return holder;
+		}
+
+		private Map<Direction, ExtractConfig> sideModes() {
+			Map<Direction, ExtractConfig> modes = new EnumMap<>(Direction.class);
+			sideMap.forEach((side, config) -> modes.put(side, config.getSlotIO().getIoConfig()));
+			return modes;
 		}
 
 		public SlotConfig getSideDetail(Direction side) {
@@ -272,34 +274,6 @@ public class SlotConfiguration {
 		public HashMap<Direction, SlotConfig> getSideMap() {
 			return sideMap;
 		}
-
-		public void write(ValueOutput view) {
-			view.putInt("slotID", slotID);
-			Arrays.stream(Direction.values()).forEach(facing -> sideMap.get(facing).write(view.child("side_" + facing.ordinal())));
-			view.putBoolean("input", input);
-			view.putBoolean("output", output);
-			view.putBoolean("filter", filter);
-			if (this.first != null || this.last != null) {
-				view.putInt("priority", getPriority());
-			}
-		}
-
-		public void read(ValueInput view) {
-			sideMap.clear();
-			slotID = view.getIntOr("slotID", 0);
-			Arrays.stream(Direction.values()).forEach(facing -> {
-				view.child("side_" + facing.ordinal()).ifPresent(config -> {
-					sideMap.put(facing, new SlotConfig(config));
-				});
-			});
-			input = view.getBooleanOr("input", false);
-			output = view.getBooleanOr("output", false);
-			filter = view.getBooleanOr("filter", false);
-			view.getInt("priority").ifPresentOrElse(this::setPriority, () -> {
-				first = null;
-				last = null;
-			});
-		}
 	}
 
 	public static class SlotConfig {
@@ -310,9 +284,9 @@ public class SlotConfiguration {
 			SlotConfig::new
 		);
 
-		private Direction side;
+		private final Direction side;
 		private SlotIO slotIO;
-		private int slotID;
+		private final int slotID;
 
 		public SlotConfig(Direction side, int slotID) {
 			this.side = side;
@@ -326,19 +300,11 @@ public class SlotConfiguration {
 			this.slotID = slotID;
 		}
 
-		public SlotConfig(ValueInput view) {
-			read(view);
-			Validate.notNull(side, "error when loading slot config");
-			Validate.notNull(slotIO, "error when loading slot config");
-		}
-
 		public Direction getSide() {
-			Validate.notNull(side, "side is null");
 			return side;
 		}
 
 		public SlotIO getSlotIO() {
-			Validate.notNull(slotIO, "error when loading slot config");
 			return slotIO;
 		}
 
@@ -377,20 +343,6 @@ public class SlotConfiguration {
 					null
 			);
 		}
-
-		public void write(ValueOutput view) {
-			view.putInt("side", side.ordinal());
-			slotIO.write(view.child("config"));
-			view.putInt("slot", slotID);
-		}
-
-		public void read(ValueInput view) {
-			side = Direction.values()[view.getIntOr("side", 0)];
-			view.child("config").ifPresent(config -> {
-				slotIO = new SlotIO(config);
-			});
-			slotID = view.getIntOr("slot", 0);
-		}
 	}
 
 	public static class SlotIO {
@@ -401,10 +353,6 @@ public class SlotConfiguration {
 
 		ExtractConfig ioConfig;
 
-		public SlotIO(ValueInput view) {
-			read(view);
-		}
-
 		public SlotIO(ExtractConfig ioConfig) {
 			this.ioConfig = ioConfig;
 		}
@@ -412,21 +360,14 @@ public class SlotConfiguration {
 		public ExtractConfig getIoConfig() {
 			return ioConfig;
 		}
-
-		public void write(ValueOutput view) {
-			view.putInt("config", ioConfig.ordinal());
-		}
-
-		public void read(ValueInput view) {
-			ioConfig = ExtractConfig.values()[view.getIntOr("config", 0)];
-		}
 	}
 
-	public enum ExtractConfig {
+	public enum ExtractConfig implements StringRepresentable {
 		NONE(false, false),
 		INPUT(false, true),
 		OUTPUT(true, false);
 
+		public static final Codec<ExtractConfig> CODEC = StringRepresentable.fromEnum(ExtractConfig::values);
 		public static final StreamCodec<ByteBuf, ExtractConfig> PACKET_CODEC = ByteBufCodecs.INT
 			.map(integer -> ExtractConfig.values()[integer], Enum::ordinal);
 
@@ -436,6 +377,11 @@ public class SlotConfiguration {
 		ExtractConfig(boolean extract, boolean insert) {
 			this.extract = extract;
 			this.insert = insert;
+		}
+
+		@Override
+		public String getSerializedName() {
+			return name().toLowerCase(Locale.ROOT);
 		}
 
 		public boolean isExtract() {
@@ -455,28 +401,34 @@ public class SlotConfiguration {
 		}
 	}
 
-	public String toJson(String machineIdent, HolderLookup.Provider registryLookup) {
-		try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(() -> "SlotConfiguration", LOGGER)) {
-			TagValueOutput view = TagValueOutput.createWithContext(logging, registryLookup);
-			write(view.child("data"));
-			view.putString("machine", machineIdent);
-			return view.buildResult().toString();
-		}
+	public String toClipboardString(String machineIdent) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("machine", machineIdent);
+		tag.store("data", CODEC, this);
+		return tag.toString();
 	}
 
-	public void readJson(String json, String machineIdent, HolderLookup.Provider registryLookup) throws UnsupportedOperationException {
-		CompoundTag compound;
+	public void loadFromClipboard(String text, String machineIdent) {
+		CompoundTag tag;
 		try {
-			compound = TagParser.parseCompoundFully(json);
+			tag = TagParser.parseCompoundFully(text);
 		} catch (CommandSyntaxException e) {
-			throw new UnsupportedOperationException("Clipboard contents isn't a valid slot configuration");
+			throw new UnsupportedOperationException("Invalid slot configuration", e);
 		}
-		if (!compound.contains("machine") || !compound.getString("machine").orElseThrow().equals(machineIdent)) {
+		if (!machineIdent.equals(tag.getStringOr("machine", ""))) {
 			throw new UnsupportedOperationException("Machine config is not for this machine.");
 		}
-		try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(() -> "SlotConfiguration", LOGGER)) {
-			read(TagValueInput.create(logging, registryLookup, compound.getCompoundOrEmpty("data")));
+		SlotConfiguration decoded = CODEC.parse(NbtOps.INSTANCE, tag.getCompoundOrEmpty("data"))
+			.getOrThrow(error -> new UnsupportedOperationException("Invalid slot configuration"));
+		if (decoded.slotDetails.size() != slotDetails.size() || !decoded.slotIds().equals(slotIds())) {
+			throw new UnsupportedOperationException("Slot configuration does not match this inventory.");
 		}
+		slotDetails.clear();
+		slotDetails.addAll(decoded.slotDetails);
+	}
+
+	private Set<Integer> slotIds() {
+		return slotDetails.stream().map(SlotConfigHolder::getSlotID).collect(Collectors.toSet());
 	}
 
 	// DO NOT CALL THIS, use the inventory access on the inventory

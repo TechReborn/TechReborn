@@ -176,20 +176,17 @@ public class SlotConfigGui extends GuiTab {
 	}
 
 	private void copyToClipboard() {
-		machine.getSlotConfiguration();
 		Minecraft client = Minecraft.getInstance();
-		String json = machine.getSlotConfiguration().toJson(machine.getClass().getCanonicalName(), client.level.registryAccess());
-		client.keyboardHandler.setClipboard(json);
+		String text = machine.getSlotConfiguration().toClipboardString(machine.getClass().getCanonicalName());
+		client.keyboardHandler.setClipboard(text);
 		ClientChatUtils.addHudMessage(Component.literal("Slot configuration copied to clipboard"));
 	}
 
 	private void pasteFromClipboard() {
-		machine.getSlotConfiguration();
-
 		Minecraft client = Minecraft.getInstance();
-		String json = client.keyboardHandler.getClipboard();
+		String text = client.keyboardHandler.getClipboard();
 		try {
-			machine.getSlotConfiguration().readJson(json, machine.getClass().getCanonicalName(), client.level.registryAccess());
+			machine.getSlotConfiguration().loadFromClipboard(text, machine.getClass().getCanonicalName());
 			ClientPlayNetworking.send(new SlotConfigSavePayload(machine.getBlockPos(), machine.getSlotConfiguration()));
 			ClientChatUtils.addHudMessage(Component.literal("Slot configuration loaded from clipboard"));
 		} catch (UnsupportedOperationException e) {

@@ -380,16 +380,9 @@ public class MachineBaseBlockEntity extends BlockEntity implements BlockEntityTi
 		if (getOptionalCrafter().isPresent()) {
 			getOptionalCrafter().get().read(view);
 		}
-		view.child("slotConfig").ifPresentOrElse(config -> {
-			slotConfiguration = new SlotConfiguration(config);
-		}, () -> {
-			if (getOptionalInventory().isPresent()) {
-				slotConfiguration = new SlotConfiguration(getOptionalInventory().get());
-			}
-		});
-		view.child("fluidConfig").ifPresent(config -> {
-			fluidConfiguration = new FluidConfiguration(config);
-		});
+		slotConfiguration = view.read("slotConfig", LegacyIoConfiguration.SLOTS)
+			.orElseGet(() -> getOptionalInventory().map(SlotConfiguration::new).orElse(null));
+		view.read("fluidConfig", LegacyIoConfiguration.FLUID).ifPresent(config -> fluidConfiguration = config);
 		redstoneConfiguration = view.read("redstoneConfig", RedstoneConfiguration.CODEC.codec()).orElseGet(RedstoneConfiguration::new);
 		upgradeInventory.read(view, "Upgrades");
 	}
@@ -403,12 +396,8 @@ public class MachineBaseBlockEntity extends BlockEntity implements BlockEntityTi
 		if (getOptionalCrafter().isPresent()) {
 			getOptionalCrafter().get().write(view);
 		}
-		if (slotConfiguration != null) {
-			slotConfiguration.write(view.child("slotConfig"));
-		}
-		if (fluidConfiguration != null) {
-			fluidConfiguration.write(view.child("fluidConfig"));
-		}
+		view.storeNullable("slotConfig", SlotConfiguration.CODEC, slotConfiguration);
+		view.storeNullable("fluidConfig", FluidConfiguration.CODEC, fluidConfiguration);
 		upgradeInventory.write(view, "Upgrades");
 		view.store("redstoneConfig", RedstoneConfiguration.CODEC.codec(), redstoneConfiguration);
 	}

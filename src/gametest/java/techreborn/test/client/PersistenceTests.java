@@ -25,9 +25,12 @@
 package techreborn.test.client;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
+import reborncore.common.blockentity.FluidConfiguration;
+import reborncore.common.blockentity.SlotConfiguration;
 import reborncore.common.fluid.FluidValue;
 import reborncore.common.fluid.container.FluidInstance;
 import techreborn.blockentity.machine.multiblock.IndustrialBlastFurnaceBlockEntity;
@@ -55,11 +58,19 @@ final class PersistenceTests {
 			furnace.getUpgradeInventory().setItem(0, new ItemStack(TRContent.Upgrades.ENERGY_STORAGE));
 			furnace.inventory.setItem(1, new ItemStack(Items.GOLD_INGOT, 7));
 			furnace.setStored(furnace.getMaxStoredPower() / 2);
+			var slot = furnace.getSlotConfiguration().getSlotDetails(0);
+			slot.setFilter(true);
+			slot.first = Direction.WEST;
+			slot.updateSlotConfig(new SlotConfiguration.SlotConfig(Direction.UP,
+				new SlotConfiguration.SlotIO(SlotConfiguration.ExtractConfig.INPUT), 0));
 			furnace.setChanged();
 
 			TankUnitBaseBlockEntity tank = ClientTestHarness.requireBlockEntity(server, TANK_POS,
 				TankUnitBaseBlockEntity.class);
 			tank.getTank().setFluidInstance(new FluidInstance(Fluids.WATER, FluidValue.BUCKET.multiply(2)));
+			tank.fluidConfiguration.setInput(true);
+			tank.fluidConfiguration.updateFluidConfig(new FluidConfiguration.FluidConfig(Direction.NORTH,
+				FluidConfiguration.ExtractConfig.NONE));
 			tank.setChanged();
 
 			IndustrialBlastFurnaceBlockEntity blastFurnace = ClientTestHarness.requireBlockEntity(server,
@@ -81,6 +92,17 @@ final class PersistenceTests {
 			blastFurnace.rematch();
 			return blastFurnace.isShapeValid();
 		}, 40, "Blast furnace multiblock did not recover after world reload");
+		test.assertServer(server -> {
+			var furnace = ClientTestHarness.requireBlockEntity(server, FURNACE_POS, ElectricFurnaceBlockEntity.class);
+			var slot = furnace.getSlotConfiguration().getSlotDetails(0);
+			return slot.filter() && slot.first == Direction.WEST && slot.last == null
+				&& slot.getSideDetail(Direction.UP).getSlotIO().getIoConfig() == SlotConfiguration.ExtractConfig.INPUT;
+		}, "Furnace slot configuration did not survive world reload");
+		test.assertServer(server -> {
+			var tank = ClientTestHarness.requireBlockEntity(server, TANK_POS, TankUnitBaseBlockEntity.class);
+			return tank.fluidConfiguration.autoInput()
+				&& tank.fluidConfiguration.getSideDetail(Direction.NORTH).getIoConfig() == FluidConfiguration.ExtractConfig.NONE;
+		}, "Tank fluid configuration did not survive world reload");
 		test.assertServer(server -> {
 			ElectricFurnaceBlockEntity furnace = ClientTestHarness.requireBlockEntity(server, FURNACE_POS,
 				ElectricFurnaceBlockEntity.class);
