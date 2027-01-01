@@ -39,7 +39,7 @@ public class ElectricTreetapItem extends Item implements RcEnergyItem {
 	public final RcEnergyTier tier = RcEnergyTier.MEDIUM;
 
 	public ElectricTreetapItem(String name) {
-		super(TRItemSettings.item(name).durability(0));
+		super(TRItemSettings.item(name).stacksTo(1));
 	}
 
 	// Item
