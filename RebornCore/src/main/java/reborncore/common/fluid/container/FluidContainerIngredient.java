@@ -137,7 +137,10 @@ public record FluidContainerIngredient(Holder<Fluid> fluid, long amountMb) imple
 
 		for (int slot = 0; slot < input.size(); slot++) {
 			ItemStack inputStack = input.getItem(slot);
-			if (inputStack.isEmpty()) continue;
+			// Keep the recipe's own remainder when we cannot produce a drained container.
+			if (!(inputStack.getItem() instanceof ItemFluidInfo)) {
+				continue;
+			}
 
 			// Check if any FluidContainerIngredient in the recipe matches this input
 			for (Ingredient ingredient : info.ingredients()) {

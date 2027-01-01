@@ -51,6 +51,7 @@ import org.jspecify.annotations.Nullable;
 import reborncore.api.IToolDrop;
 import reborncore.api.blockentity.InventoryProvider;
 import reborncore.common.blockentity.MachineBaseBlockEntity;
+import reborncore.common.fluid.container.FluidContainerIngredient;
 import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.screen.BuiltScreenHandler;
 import reborncore.common.screen.BuiltScreenHandlerProvider;
@@ -180,6 +181,7 @@ public class AutoCraftingTableBlockEntity extends PowerAcceptorBlockEntity
 	@Nullable
 	private ItemStack getRecipeReminder(CraftingInput input) {
 		NonNullList<ItemStack> remainingStacks = lastRecipe.getRemainingItems(input);
+		FluidContainerIngredient.modifyRemainders(lastRecipe, input, remainingStacks);
 		ItemStack reminderStack, recipeReminder = ItemStack.EMPTY;
 		for (int slot = 0, size = remainingStacks.size(); slot < size; slot++) {
 			reminderStack = remainingStacks.get(slot);

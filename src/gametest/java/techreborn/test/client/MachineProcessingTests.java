@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.Blocks;
 import reborncore.common.blockentity.MachineBaseBlockEntity;
 import techreborn.blockentity.machine.GenericMachineBlockEntity;
 import techreborn.blockentity.machine.iron.IronFurnaceBlockEntity;
+import techreborn.blockentity.machine.tier1.AutoCraftingTableBlockEntity;
 import techreborn.blockentity.machine.tier1.ElectricFurnaceBlockEntity;
 import techreborn.init.TRContent;
 
@@ -55,11 +56,33 @@ final class MachineProcessingTests {
 	}
 
 	static void run(ClientTestHarness test) {
+		testAutoCraftingTable(test);
 		testIronFurnace(test);
 		testOverclockedElectricFurnace(test);
 		testOverclockedRecipeMachines(test);
 		testCombinedRecipePriority(test);
 		testBlockedOutput(test);
+	}
+
+	private static void testAutoCraftingTable(ClientTestHarness test) {
+		placeSolarPoweredMachine(test, TRContent.Machine.AUTO_CRAFTING_TABLE.block);
+		test.onServer(server -> {
+			var table = ClientTestHarness.requireBlockEntity(server, ClientTestHarness.INTERACTION_POS, AutoCraftingTableBlockEntity.class);
+			for (int slot = 0; slot < AutoCraftingTableBlockEntity.CRAFTING_AREA; slot++) {
+				if (slot != 4) {
+					table.inventory.setItem(slot, TRContent.Cells.CARBON.getStack());
+				}
+			}
+			table.setChanged();
+		});
+		test.waitForServer(server -> {
+			var table = ClientTestHarness.requireBlockEntity(server, ClientTestHarness.INTERACTION_POS, AutoCraftingTableBlockEntity.class);
+			return ItemStack.matches(table.inventory.getItem(9), TRContent.Parts.CARBON_FIBER.getStack());
+		}, 160, "Auto crafting table did not craft carbon fiber");
+		test.assertServer(server -> {
+			var table = ClientTestHarness.requireBlockEntity(server, ClientTestHarness.INTERACTION_POS, AutoCraftingTableBlockEntity.class);
+			return ItemStack.matches(table.inventory.getItem(10), TRContent.Cells.EMPTY.getStack(8));
+		}, "Auto crafting table did not return eight empty cells");
 	}
 
 	private static void testIronFurnace(ClientTestHarness test) {
