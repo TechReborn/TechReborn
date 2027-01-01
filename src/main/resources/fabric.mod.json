@@ -30,6 +30,7 @@
 	]
   },
   "custom": {
+    "fabric:mod_protocol_v1": "=${version}",
 	"dashloader:customobject": [
 	  "techreborn.client.compat.dashloader.DashDynamicBucketBakedModel",
 	  "techreborn.client.compat.dashloader.DashDynamicCellBakedModel"
