@@ -56,7 +56,7 @@ public class ItemToItemRecipeCategory<R extends RebornRecipe> extends AbstractRe
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, R recipe, IFocusGroup focuses) {
 		super.createRecipeExtras(builder, recipe, focuses);
-		builder.addDrawable(ProgressBarDrawable.right(recipe), 62, 23);
+		builder.addDrawableWidget(ProgressBarDrawable.right(recipe)).setPosition(62, 23);
 	}
 
 	@Override

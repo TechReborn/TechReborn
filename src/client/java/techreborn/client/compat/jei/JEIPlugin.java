@@ -97,7 +97,7 @@ public class JEIPlugin implements IModPlugin {
 
 	@Override
 	public void registerItemSubtypes(ISubtypeRegistration registration) {
-		registration.registerSubtypeInterpreter(TRContent.CELL, new FluidItemSubtypeInterpreter());
+		registration.registerSubtypeInterpreter(TRContent.Cells.EMPTY.asItem(), new FluidItemSubtypeInterpreter());
 
 		EnergyItemSubtypeInterpreter energy = new EnergyItemSubtypeInterpreter();
 		registration.registerSubtypeInterpreter(TRContent.QUANTUM_HELMET, energy);

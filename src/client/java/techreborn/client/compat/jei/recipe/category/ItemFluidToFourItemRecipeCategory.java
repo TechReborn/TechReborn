@@ -63,8 +63,8 @@ public class ItemFluidToFourItemRecipeCategory<R extends RebornFluidRecipe> exte
 
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, R recipe, IFocusGroup focuses) {
-		builder.addDrawable(new EnergyDisplayDrawable(recipe), 3, 11);
-		builder.addDrawable(ProgressBarDrawable.right(recipe), 73, 31);
+		builder.addDrawableWidget(new EnergyDisplayDrawable(recipe)).setPosition(3, 11);
+		builder.addDrawableWidget(ProgressBarDrawable.right(recipe)).setPosition(73, 31);
 	}
 
 	@Override
@@ -81,7 +81,7 @@ public class ItemFluidToFourItemRecipeCategory<R extends RebornFluidRecipe> exte
 					Component.translatable("techreborn.jei.recipe.energy"),
 					Component.translatable("techreborn.jei.recipe.running.cost", "E", recipe.power()).withStyle(ChatFormatting.GRAY),
 					Component.translatable("techreborn.jei.recipe.generator.total", recipe.power() * recipe.time()).withStyle(ChatFormatting.GRAY),
-					Component.literal(jeiHelpers().getModIdHelper().getFormattedModNameForModId("techreborn"))));
+					jeiHelpers().getModIdHelper().getFormattedModNameComponentForModId("techreborn")));
 		}
 	}
 

@@ -43,9 +43,9 @@ public class FusionReactorRecipeCategory extends TwoItemToItemCenterRecipeCatego
 
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, FusionReactorRecipe recipe, IFocusGroup focuses) {
-		builder.addDrawable(new EnergyDisplayDrawable(recipe), 3, 3);
-		builder.addDrawable(ProgressBarDrawable.right(recipe), 45, 23);
-		builder.addDrawable(ProgressBarDrawable.left(recipe), 95, 23);
+		builder.addDrawableWidget(new EnergyDisplayDrawable(recipe)).setPosition(3, 3);
+		builder.addDrawableWidget(ProgressBarDrawable.right(recipe)).setPosition(45, 23);
+		builder.addDrawableWidget(ProgressBarDrawable.left(recipe)).setPosition(95, 23);
 	}
 
 	@Override

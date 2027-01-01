@@ -57,7 +57,7 @@ public class ItemFluidToItemRecipeCategory<R extends RebornFluidRecipe> extends 
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, R recipe, IFocusGroup focuses) {
 		super.createRecipeExtras(builder, recipe, focuses);
-		builder.addDrawable(ProgressBarDrawable.right(recipe), 73, 23);
+		builder.addDrawableWidget(ProgressBarDrawable.right(recipe)).setPosition(73, 23);
 	}
 
 	@Override

@@ -58,8 +58,8 @@ public class FluidGeneratorRecipeCategory extends AbstractRebornRecipeCategory<F
 
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, FluidGeneratorRecipe recipe, IFocusGroup focuses) {
-		builder.addDrawable(new EnergyDisplayDrawable(recipe), 114, 3);
-		builder.addDrawable(ProgressBarDrawable.right(5000), 62, 23);
+		builder.addDrawableWidget(new EnergyDisplayDrawable(recipe)).setPosition(114, 3);
+		builder.addDrawableWidget(ProgressBarDrawable.right(5000)).setPosition(62, 23);
 	}
 
 	@Override
@@ -68,7 +68,7 @@ public class FluidGeneratorRecipeCategory extends AbstractRebornRecipeCategory<F
 			tooltip.addAll(List.of(
 					Component.translatable("techreborn.jei.recipe.energy"),
 					Component.translatable("techreborn.jei.recipe.generator.total", recipe.power() * 1000).withStyle(ChatFormatting.GRAY),
-					Component.literal(jeiHelpers().getModIdHelper().getFormattedModNameForModId("techreborn"))));
+					jeiHelpers().getModIdHelper().getFormattedModNameComponentForModId("techreborn")));
 		}
 	}
 }

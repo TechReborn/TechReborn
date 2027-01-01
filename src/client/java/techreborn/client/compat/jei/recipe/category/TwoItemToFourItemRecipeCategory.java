@@ -60,7 +60,7 @@ public class TwoItemToFourItemRecipeCategory<R extends RebornRecipe> extends Abs
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, R recipe, IFocusGroup focuses) {
 		super.createRecipeExtras(builder, recipe, focuses);
-		builder.addDrawable(ProgressBarDrawable.up(recipe), 70, 35);
+		builder.addDrawableWidget(ProgressBarDrawable.up(recipe)).setPosition(70, 35);
 	}
 
 	@Override

@@ -59,7 +59,7 @@ public class TwoItemToFourItemCircleRecipeCategory<R extends RebornRecipe> exten
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, R recipe, IFocusGroup focuses) {
 		super.createRecipeExtras(builder, recipe, focuses);
-		builder.addDrawable(ProgressBarDrawable.right(recipe), 54, 23);
+		builder.addDrawableWidget(ProgressBarDrawable.right(recipe)).setPosition(54, 23);
 	}
 
 	@Override

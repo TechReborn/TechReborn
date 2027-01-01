@@ -57,8 +57,8 @@ public class TwoItemToItemCenterRecipeCategory<R extends RebornRecipe> extends A
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, R recipe, IFocusGroup focuses) {
 		super.createRecipeExtras(builder, recipe, focuses);
-		builder.addDrawable(ProgressBarDrawable.right(recipe), 45, 23);
-		builder.addDrawable(ProgressBarDrawable.left(recipe), 95, 23);
+		builder.addDrawableWidget(ProgressBarDrawable.right(recipe)).setPosition(45, 23);
+		builder.addDrawableWidget(ProgressBarDrawable.left(recipe)).setPosition(95, 23);
 	}
 
 	@Override

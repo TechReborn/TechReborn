@@ -77,7 +77,7 @@ public class RollingMachineRecipeCategory extends AbstractRebornEnergyRecipeCate
 	@Override
 	public void createRecipeExtras(IRecipeExtrasBuilder builder, RollingMachineRecipe recipe, IFocusGroup focuses) {
 		super.createRecipeExtras(builder, recipe, focuses);
-		builder.addDrawable(ProgressBarDrawable.right(recipe), 85, 23);
+		builder.addDrawableWidget(ProgressBarDrawable.right(recipe)).setPosition(85, 23);
 	}
 
 	@Override
