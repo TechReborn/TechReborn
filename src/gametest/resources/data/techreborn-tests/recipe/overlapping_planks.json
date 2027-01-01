@@ -1,0 +1,19 @@
+{
+  "type": "techreborn:alloy_smelter",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "count": 2,
+      "ingredient": "minecraft:oak_planks"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "minecraft:stick"
+    }
+  ],
+  "power": 1,
+  "time": 2
+}

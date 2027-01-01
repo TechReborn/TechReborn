@@ -45,7 +45,7 @@ public class CompressorBlockEntity extends GenericMachineBlockEntity implements 
 		final int[] inputs = new int[]{0};
 		final int[] outputs = new int[]{1};
 		this.inventory = new RebornInventory<>(3, "CompressorBlockEntity", 64, this);
-		this.crafter = new RecipeCrafter(ModRecipes.COMPRESSOR, this, 2, 1, this.inventory, inputs, outputs);
+		this.crafter = new RecipeCrafter(ModRecipes.COMPRESSOR, this, this.inventory, inputs, outputs);
 	}
 
 	// IContainerProvider

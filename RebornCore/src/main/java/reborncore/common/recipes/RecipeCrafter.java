@@ -24,424 +24,248 @@
 
 package reborncore.common.recipes;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
-import reborncore.RebornCore;
-import reborncore.api.recipe.IRecipeCrafterProvider;
 import reborncore.common.blocks.BlockMachineBase;
 import reborncore.common.crafting.RebornRecipe;
-import reborncore.common.crafting.SizedIngredient;
 import reborncore.common.crafting.RecipeUtils;
+import reborncore.common.crafting.SizedIngredient;
 import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.util.RebornInventory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-
-/**
- * Use this in your blockEntity entity to craft things
- */
-public class RecipeCrafter implements IUpgradeHandler {
-
-	/**
-	 * This is the recipe type to use
-	 */
-	public RecipeType<? extends RebornRecipe> recipeType;
-
-	/**
-	 * This is the parent blockEntity
-	 */
-	public BlockEntity blockEntity;
-
-	/**
-	 * This is the place to use the power from
-	 */
-	public PowerAcceptorBlockEntity poweredMachine;
-
-	public Optional<IUpgradeHandler> parentUpgradeHandler = Optional.empty();
-
-	/**
-	 * This is the amount of inputs that the setRecipe has
-	 */
-	public int inputs;
-
-	/**
-	 * This is the amount of outputs that the recipe has
-	 */
-	public int outputs;
-
-	/**
-	 * This is the inventory to use for the crafting
-	 */
-	public RebornInventory<?> inventory;
-
-	/**
-	 * This is the list of the slots that the crafting logic should look for the
-	 * input item stacks.
-	 */
-	public int[] inputSlots;
-
-	/**
-	 * This is the list for the slots that the crafting logic should look fot
-	 * the output item stacks.
-	 */
-	public int[] outputSlots;
-	public RebornRecipe currentRecipe;
-	/**
-	 *  Current progress of crafting
-	 */
-	public int currentTickTime = 0;
-	/**
-	 *  Recipe crafting time modified by upgrades
-	 */
-	public int currentNeededTicks = 1;// Set to 1 to stop rare crashes
-
-	int ticksSinceLastChange = 0;
-
+public class RecipeCrafter {
 	@Nullable
 	public static ICrafterSoundHandler soundHandler = (firstRun, blockEntity) -> {};
 
-	public RecipeCrafter(RecipeType<? extends RebornRecipe> recipeType, BlockEntity blockEntity, int inputs, int outputs, RebornInventory<?> inventory,
-						int[] inputSlots, int[] outputSlots) {
+	private final RecipeType<? extends RebornRecipe> recipeType;
+	protected final PowerAcceptorBlockEntity machine;
+	protected final RebornInventory<?> inventory;
+	private final int[] inputSlots;
+	private final int[] outputSlots;
+	private final ItemStack[] previousInputs;
+	private final List<RecipeMatch> matches = new ArrayList<>();
+	private @Nullable RecipeManager recipeManager;
+	private @Nullable RebornRecipe currentRecipe;
+
+	public int currentTickTime;
+	public int currentNeededTicks = 1;
+
+	private record RecipeMatch(RebornRecipe recipe, int[] consumed, List<ItemStack> outputs) {
+	}
+
+	public RecipeCrafter(RecipeType<? extends RebornRecipe> recipeType, PowerAcceptorBlockEntity machine,
+			RebornInventory<?> inventory, int[] inputSlots, int[] outputSlots) {
 		this.recipeType = recipeType;
-		this.blockEntity = blockEntity;
-		if (blockEntity instanceof PowerAcceptorBlockEntity powerAcceptor) {
-			poweredMachine = powerAcceptor;
-		}
-		if (blockEntity instanceof IUpgradeHandler) {
-			parentUpgradeHandler = Optional.of((IUpgradeHandler) blockEntity);
-		}
-		this.inputs = inputs;
-		this.outputs = outputs;
+		this.machine = machine;
 		this.inventory = inventory;
-		this.inputSlots = inputSlots;
-		this.outputSlots = outputSlots;
-		if (!(blockEntity instanceof IRecipeCrafterProvider)) {
-			RebornCore.LOGGER.error("{} does not use IRecipeCrafterProvider report this to the issue tracker!", blockEntity.getClass().getName());
-		}
+		this.inputSlots = inputSlots.clone();
+		this.outputSlots = outputSlots.clone();
+		this.previousInputs = new ItemStack[inputSlots.length];
 	}
 
-	/**
-	 * Call this on the blockEntity tick
-	 */
+	public int[] getInputSlots() {
+		return inputSlots.clone();
+	}
+
 	public void updateEntity() {
-		if (blockEntity.getLevel() == null || blockEntity.getLevel().isClientSide()) {
-			return;
-		}
-		// Force a has changed every second
-		ticksSinceLastChange++;
-		if (ticksSinceLastChange == 200) {
-			setInvDirty(true);
-			ticksSinceLastChange = 0;
-		}
-
-		// Force check recipe
-		if (isInvDirty()) {
-			updateCurrentRecipe();
-		}
-
-		// No recipe - nothing to do
-		if (currentRecipe == null) {
-			setInvDirty(false);
-			setIsActive();
+		if (!(machine.getLevel() instanceof ServerLevel level)) {
 			return;
 		}
 
-		// We have recipe beyond this point
-		// Check multiblock
-		if (poweredMachine.hasMultiblock() && !poweredMachine.isShapeValid()) {
-			setInvDirty(false);
-			resetCrafter();
-			setIsActive();
+		updateMatches(level.recipeAccess());
+
+		RecipeMatch match = selectMatch();
+		if (match == null) {
+			currentRecipe = null;
+			currentTickTime = 0;
+			setActive(false);
 			return;
 		}
 
-		// Update blockState
-		setIsActive();
-
-		// Do the work
-		if (currentNeededTicks > 0 && currentTickTime >= currentNeededTicks) {
-			completeCraft();
-		} else {
-			progressCraft();
-		}
-	}
-
-	/**
-	 * Checks that we can craft recipe and update recipe, max tick time and current tick time
-	 */
-	public void updateCurrentRecipe() {
-		// When several recipes match, prefer the one using the most ingredients so that a single-ingredient
-		// recipe does not take over an input meant for a recipe combining it with other items.
-		RebornRecipe bestRecipe = null;
-		for (RebornRecipe recipe : RecipeUtils.getRecipes(blockEntity.getLevel(), recipeType)) {
-			if (bestRecipe != null && recipe.ingredients().size() <= bestRecipe.ingredients().size()) continue;
-			if (!isValidRecipe(recipe)) continue;
-			bestRecipe = recipe;
-		}
-
-		if (bestRecipe == null) {
-			// No matching recipe. Reset.
-			resetCrafter();
-			return;
-		}
-
-		// Reset progress if recipe changed
-		if (currentRecipe != bestRecipe) {
+		if (currentRecipe != match.recipe()) {
+			currentRecipe = match.recipe();
 			currentTickTime = 0;
 		}
-		// Sets the current recipe
-		setCurrentRecipe(bestRecipe);
-		this.currentNeededTicks = Math.max((int) (currentRecipe.time() * (1.0 - getSpeedMultiplier())), 1);
-	}
+		double speed = Math.min(machine.getSpeedMultiplier(), 0.99);
+		currentNeededTicks = Math.max((int) (currentRecipe.time() * (1.0 - speed)), 1);
+		long energy = Math.min(machine.getEuPerTick(currentRecipe.power()), machine.getMaxStoredPower());
+		setActive(currentTickTime > 0 && energy <= machine.getStored());
 
-	/**
-	 * Checks that we have all inputs, can fit output and has energy
-	 */
-	protected boolean isValidRecipe(RebornRecipe recipe) {
-		// Check input
-		if (!hasAllInputs(recipe)) return false;
-
-		// Machine specific checks, like multiblock
-		if (!recipe.canCraft(blockEntity)) return false;
-
-		// Check output slot
-		final List<ItemStack> outputs = recipe.outputs().stream().map(ItemStackTemplate::create).toList();
-		for (int i = 0; i < outputs.size(); i++) {
-			if (!canFitOutput(outputs.get(i), outputSlots[i])) {
-				return false;
+		if (currentTickTime >= currentNeededTicks) {
+			completeCraft(match);
+		} else if (machine.tryUseExact(energy)) {
+			currentTickTime++;
+			if ((currentTickTime == 1 || currentTickTime % 10 == 0) && soundHandler != null && !machine.isMuffled()) {
+				soundHandler.playSound(false, machine);
 			}
 		}
-
-		//check power
-		return (recipe.power() <= poweredMachine.getEnergy());
 	}
 
-	/**
-	 * Wrapper for an actual hasAllInputs()
-	 */
-	public boolean hasAllInputs() {
-		return hasAllInputs(currentRecipe);
+	private void updateMatches(RecipeManager manager) {
+		if (manager == recipeManager && !inputsChanged()) {
+			return;
+		}
+		if (manager != recipeManager) {
+			currentRecipe = null;
+			recipeManager = manager;
+		}
+
+		for (int i = 0; i < inputSlots.length; i++) {
+			previousInputs[i] = inventory.getItem(inputSlots[i]).copy();
+		}
+		matches.clear();
+		collectMatches(manager, currentRecipe);
 	}
 
-	/**
-	 * Checks if machine has all input ingredients
-	 *
-	 * @param recipe Recipe to check for, if null returns false
-	 * @return Returns true if all inputs are there
-	 */
-	public boolean hasAllInputs(RebornRecipe recipe) {
-		if (recipe == null) {
+	private boolean inputsChanged() {
+		for (int i = 0; i < inputSlots.length; i++) {
+			if (!ItemStack.matches(previousInputs[i], inventory.getItem(inputSlots[i]))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	protected void collectMatches(RecipeManager manager, @Nullable RebornRecipe activeRecipe) {
+		int[] consumed = new int[inputSlots.length];
+		for (var entry : manager.getAllOfType(recipeType)) {
+			tryMatch(entry.value(), consumed);
+		}
+	}
+
+	protected final void tryMatch(RebornRecipe recipe, int[] consumed) {
+		// Bound the search by the machine's input layout, even for data pack recipes.
+		if (recipe.ingredients().size() > inputSlots.length) {
+			return;
+		}
+		if (reserveInputs(recipe.ingredients(), 0, consumed)) {
+			addMatch(recipe, consumed.clone());
+			Arrays.fill(consumed, 0);
+		}
+	}
+
+	// A broad ingredient can take the only stack matching a later, more specific ingredient.
+	// Undo that reservation and try another slot if the rest of the recipe cannot match.
+	private boolean reserveInputs(List<SizedIngredient> ingredients, int index, int[] consumed) {
+		if (index == ingredients.size()) {
+			return true;
+		}
+
+		SizedIngredient ingredient = ingredients.get(index);
+		if (ingredient.count() <= 0) {
 			return false;
 		}
-		for (SizedIngredient ingredient : recipe.ingredients()) {
-			boolean hasItem = false;
-			for (int slot : inputSlots) {
-				if (ingredient.test(inventory.getItem(slot))) {
-					hasItem = true;
-				}
+		for (int i = 0; i < inputSlots.length; i++) {
+			ItemStack stack = previousInputs[i];
+			if (stack.getCount() - consumed[i] < ingredient.count() || !ingredient.test(stack)) {
+				continue;
 			}
-			if (!hasItem) {
+			consumed[i] += ingredient.count();
+			if (reserveInputs(ingredients, index + 1, consumed)) {
+				return true;
+			}
+			consumed[i] -= ingredient.count();
+		}
+		return false;
+	}
+
+	protected final void addMatch(RebornRecipe recipe, int[] consumed) {
+		if (recipe.outputs().size() <= outputSlots.length) {
+			List<ItemStack> outputs = recipe.outputs().stream().map(ItemStackTemplate::create).toList();
+			matches.add(new RecipeMatch(recipe, consumed, outputs));
+		}
+	}
+
+	private @Nullable RecipeMatch selectMatch() {
+		if (matches.isEmpty() || (machine.hasMultiblock() && !machine.isShapeValid())) {
+			return null;
+		}
+
+		// Prefer a combination over a recipe that uses just one of its inputs.
+		RecipeMatch best = null;
+		for (RecipeMatch match : matches) {
+			RebornRecipe recipe = match.recipe();
+			if (best != null && recipe.ingredients().size() <= best.recipe().ingredients().size()) {
+				continue;
+			}
+			boolean fullyPowered = recipe == currentRecipe && currentTickTime >= currentNeededTicks;
+			if (!fullyPowered && recipe.power() > machine.getEnergy()) {
+				continue;
+			}
+			if (recipe.canCraft(machine) && canFitOutputs(match)) {
+				best = match;
+			}
+		}
+		return best;
+	}
+
+	private boolean canFitOutputs(RecipeMatch match) {
+		for (int i = 0; i < match.outputs().size(); i++) {
+			ItemStack output = match.outputs().get(i);
+			ItemStack existing = inventory.getItem(outputSlots[i]);
+			if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, output)) {
+				return false;
+			}
+			if (existing.getCount() + output.getCount() > inventory.getMaxStackSize(output)) {
 				return false;
 			}
 		}
 		return true;
 	}
 
-	/**
-	 * Checks to see if it can fit the stack into the output slot, used to check if we can craft the recipe
-	 *
-	 * @param stack ItemStack to check
-	 * @param slot Slot to check
-	 * @return Returns true if the stack can fit in the output slot, false if it can't
-	 */
-	public boolean canFitOutput(ItemStack stack, int slot) {
-		if (stack.isEmpty()) {
-			return true;
-		}
-		if (inventory.getItem(slot).isEmpty()) {
-			return true;
-		}
-		if (ItemStack.isSameItemSameComponents(inventory.getItem(slot), stack)) {
-			return stack.getCount() + inventory.getItem(slot).getCount() <= stack.getMaxStackSize();
-		}
-		return false;
-	}
-
-	/**
-	 * Consumes energy and makes some noise.
-	 */
-	private void progressCraft() {
-		long useRequirement = getEuPerTick(currentRecipe.power());
-		if (poweredMachine.tryUseExact(useRequirement)) {
-			currentTickTime++;
-			if ((currentTickTime == 1 || currentTickTime % 10 == 0) && soundHandler != null && !isMuffled()) {
-				soundHandler.playSound(false, blockEntity);
-			}
-		}
-	}
-
-	/**
-	 * An actual craft. Consumes ingredients and produces recipe outputs.
-	 */
-	protected void completeCraft() {
-		final List<ItemStack> outputs = currentRecipe.outputs().stream().map(ItemStackTemplate::create).toList();
-		ArrayList<Integer> filledSlots = new ArrayList<>();
-
-		// Check machine-specific on craft logic
-		if (!currentRecipe.onCraft(blockEntity)) {
+	private void completeCraft(RecipeMatch match) {
+		if (!match.recipe().onCraft(machine)) {
 			return;
 		}
 
-		// Avoid writing the same output slot multiple times for recipes that share slot targets.
-		for (int i = 0; i < outputs.size(); i++) {
-			if (!filledSlots.contains(outputSlots[i])) {
-				fitStack(outputs.get(i).copy(), outputSlots[i]);
-				filledSlots.add(outputSlots[i]);
+		for (int i = 0; i < inputSlots.length; i++) {
+			int count = match.consumed()[i];
+			if (count > 0) {
+				inventory.shrinkSlot(inputSlots[i], count);
 			}
 		}
-
-		useAllInputs();
+		for (int i = 0; i < match.outputs().size(); i++) {
+			fitStack(match.outputs().get(i), outputSlots[i]);
+		}
 		currentTickTime = 0;
+		currentRecipe = null;
+		// Automation can refill a consumed stack before the next tick.
+		recipeManager = null;
 	}
 
-	/**
-	 * Resets recipe and progress
-	 */
-	protected void resetCrafter(){
-		currentTickTime = 0;
-		currentNeededTicks = 0;
-		setCurrentRecipe(null);
+	protected void fitStack(ItemStack output, int slot) {
+		int count = inventory.getItem(slot).getCount() + output.getCount();
+		inventory.setItem(slot, output.copyWithCount(count));
 	}
 
-	/**
-	 * Puts recipe output to the output slot.
-	 *
-	 * @param stack ItemStack to put
-	 * @param slot Slot to put
-	 */
-	public void fitStack(ItemStack stack, int slot) {// This fits a stack into a slot
-		if (stack.isEmpty()) {
-			return;
-		}
-		if (inventory.getItem(slot).isEmpty()) {// If the slot is empty set the contents
-			inventory.setItem(slot, stack);
-			return;
-		}
-		if (ItemStack.isSameItemSameComponents(inventory.getItem(slot), stack)) {// If the slot has stuff in
-			if (stack.getCount() + inventory.getItem(slot).getCount() <= stack.getMaxStackSize()) {// Check to see if it fits
-				ItemStack newStack = stack.copy();
-				// Sets the new stack size
-				newStack.setCount(inventory.getItem(slot).getCount() + stack.getCount());
-				inventory.setItem(slot, newStack);
-			}
+	private void setActive(boolean active) {
+		BlockPos pos = machine.getBlockPos();
+		BlockState state = machine.getBlockState();
+		if (state.getBlock() instanceof BlockMachineBase block && active != state.getValue(BlockMachineBase.ACTIVE)) {
+			block.setActive(active, machine.getLevel(), pos);
+			machine.getLevel().sendBlockUpdated(pos, state, machine.getLevel().getBlockState(pos), 3);
 		}
 	}
 
-	/**
-	 * Consumes the recipe ingredients, should be called after crafting is complete
-	 */
-	public void useAllInputs() {
-		for (SizedIngredient ingredient : currentRecipe.ingredients()) {
-			for (int inputSlot : inputSlots) {// Uses all the inputs
-				if (ingredient.test(inventory.getItem(inputSlot))) {
-					inventory.shrinkSlot(inputSlot, ingredient.count());
-					break;
-				}
-			}
-		}
-	}
-
-	/**
-	 * NBT Stuff
-	 */
-	public void read(ValueInput view) {
-		if (view.child("Crafter").isPresent()) {
-			view.child("Crafter").ifPresent(data -> currentTickTime = data.getIntOr("currentTickTime", 0));
-		} else {
-			// Fix for typo
-			view.child("Crater").ifPresent(data -> currentTickTime = data.getIntOr("currentTickTime", 0));
-		}
-
-		if (blockEntity != null && blockEntity.getLevel() != null && blockEntity.getLevel().isClientSide()) {
-			blockEntity.getLevel().sendBlockUpdated(blockEntity.getBlockPos(),
-				blockEntity.getLevel().getBlockState(blockEntity.getBlockPos()),
-				blockEntity.getLevel().getBlockState(blockEntity.getBlockPos()), 3);
-		}
-	}
-
-	/**
-	 * NBT Stuff
-	 */
-	public void write(ValueOutput view) {
-		view.child("Crafter").putDouble("currentTickTime", currentTickTime);
-	}
-
-	/**
-	 * @return Returns true if the crafter has a valid recipe and is currently crafting, false otherwise
-	 */
-	private boolean isActive() {
-		if (currentRecipe == null) return false;
-		if (getEuPerTick(currentRecipe.power()) > poweredMachine.getStored()) return false;
-		//return isValidRecipe(currentRecipe) &&  currentTickTime > 0;
-		return currentTickTime > 0;
-	}
-
-	/**
-	 * Sets the block state active property based on if the crafter is active or not
-	 */
-	public void setIsActive() {
-		BlockPos pos = blockEntity.getBlockPos();
-		if (blockEntity.getLevel() == null) return;
-		BlockState oldState = blockEntity.getLevel().getBlockState(pos);
-		if (oldState.getBlock() instanceof BlockMachineBase blockMachineBase) {
-			boolean isActive = isActive();
-
-			if (isActive == oldState.getValue(BlockMachineBase.ACTIVE)) {
-				return;
-			}
-
-			blockMachineBase.setActive(isActive, blockEntity.getLevel(), pos);
-			blockEntity.getLevel().sendBlockUpdated(pos, oldState, blockEntity.getLevel().getBlockState(pos), 3);
-		}
-	}
-
-	public void setCurrentRecipe(RebornRecipe recipe) {
-		this.currentRecipe = recipe;
-	}
-
-	public boolean isInvDirty() {
-		return inventory.hasChanged();
-	}
-
-	public void setInvDirty(boolean isDirty) {
-		inventory.setHasChanged(isDirty);
-	}
-
-	/**
-	 * Slot I\O stuff
-	 */
 	public boolean isStackValidInput(ItemStack stack) {
 		if (stack.isEmpty()) {
 			return false;
 		}
-
-		// Test with a stack with the max stack size as some independents will check the stack size.
-		// A bit of a hack but should work.
-		ItemStack largeStack = stack.copy();
-		largeStack.setCount(largeStack.getMaxStackSize());
-		for (RebornRecipe recipe : RecipeUtils.getRecipes(blockEntity.getLevel(), recipeType)) {
-			for (SizedIngredient ingredient : recipe.ingredients()) {
-				if (ingredient.test(largeStack)) {
+		for (var entry : RecipeUtils.getRecipeEntries(machine.getLevel(), recipeType)) {
+			for (SizedIngredient ingredient : entry.value().ingredients()) {
+				if (ingredient.ingredient().test(stack)) {
 					return true;
 				}
 			}
@@ -449,54 +273,17 @@ public class RecipeCrafter implements IUpgradeHandler {
 		return false;
 	}
 
-	@Override
-	public void resetSpeedMultiplier() {
-		parentUpgradeHandler.ifPresent(IUpgradeHandler::resetSpeedMultiplier);
+	public void read(ValueInput view) {
+		// Older worlds used "Crater".
+		view.child("Crafter").or(() -> view.child("Crater"))
+			.ifPresent(data -> currentTickTime = data.getIntOr("currentTickTime", 0));
+
+		if (machine.getLevel() != null && machine.getLevel().isClientSide()) {
+			machine.getLevel().sendBlockUpdated(machine.getBlockPos(), machine.getBlockState(), machine.getBlockState(), 3);
+		}
 	}
 
-	@Override
-	public double getSpeedMultiplier() {
-		return Math.min(parentUpgradeHandler.map(IUpgradeHandler::getSpeedMultiplier).orElse(0D), 0.99);
-	}
-
-	@Override
-	public void addPowerMultiplier(double amount) {
-		parentUpgradeHandler.ifPresent(iUpgradeHandler -> iUpgradeHandler.addPowerMultiplier(amount));
-	}
-
-	@Override
-	public void resetPowerMultiplier() {
-		parentUpgradeHandler.ifPresent(IUpgradeHandler::resetPowerMultiplier);
-	}
-
-	@Override
-	public double getPowerMultiplier() {
-		return parentUpgradeHandler.map(IUpgradeHandler::getPowerMultiplier).orElse(1D);
-	}
-
-	@Override
-	public long getEuPerTick(long baseEu) {
-		long power = parentUpgradeHandler.map(iUpgradeHandler -> iUpgradeHandler.getEuPerTick(baseEu)).orElse(1L);
-		return Math.min(power, poweredMachine.getMaxStoredPower());
-	}
-
-	@Override
-	public void addSpeedMultiplier(double amount) {
-		parentUpgradeHandler.ifPresent(iUpgradeHandler -> iUpgradeHandler.addSpeedMultiplier(amount));
-	}
-
-	@Override
-	public void muffle() {
-		parentUpgradeHandler.ifPresent(IUpgradeHandler::muffle);
-	}
-
-	@Override
-	public void resetMuffler() {
-		parentUpgradeHandler.ifPresent(IUpgradeHandler::resetMuffler);
-	}
-
-	@Override
-	public boolean isMuffled() {
-		return parentUpgradeHandler.map(IUpgradeHandler::isMuffled).orElse(false);
+	public void write(ValueOutput view) {
+		view.child("Crafter").putDouble("currentTickTime", currentTickTime);
 	}
 }

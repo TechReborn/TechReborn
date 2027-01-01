@@ -45,7 +45,7 @@ public class AlloySmelterBlockEntity extends GenericMachineBlockEntity implement
 		final int[] inputs = new int[]{0, 1};
 		final int[] outputs = new int[]{2};
 		this.inventory = new RebornInventory<>(4, "AlloySmelterBlockEntity", 64, this);
-		this.crafter = new RecipeCrafter(ModRecipes.ALLOY_SMELTER, this, 2, 1, this.inventory, inputs, outputs);
+		this.crafter = new RecipeCrafter(ModRecipes.ALLOY_SMELTER, this, this.inventory, inputs, outputs);
 	}
 
 	// IContainerProvider

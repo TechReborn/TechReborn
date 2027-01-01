@@ -4,6 +4,9 @@
 	"version": "0.0.0",
 	"name": "Tech Reborn Test",
 	"entrypoints": {
+		"fabric-gametest": [
+			"techreborn.test.RecipeCrafterTests"
+		],
 		"fabric-client-gametest": [
 			"techreborn.test.client.TechRebornClientTests"
 		]

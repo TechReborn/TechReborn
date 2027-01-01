@@ -49,7 +49,7 @@ public class VacuumFreezerBlockEntity extends GenericMachineBlockEntity implemen
 		final int[] inputs = new int[]{0};
 		final int[] outputs = new int[]{1};
 		this.inventory = new RebornInventory<>(3, "VacuumFreezerBlockEntity", 64, this);
-		this.crafter = new RecipeCrafter(ModRecipes.VACUUM_FREEZER, this, 2, 1, this.inventory, inputs, outputs);
+		this.crafter = new RecipeCrafter(ModRecipes.VACUUM_FREEZER, this, this.inventory, inputs, outputs);
 	}
 
 	@Override

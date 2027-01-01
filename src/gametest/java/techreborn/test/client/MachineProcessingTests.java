@@ -190,6 +190,14 @@ final class MachineProcessingTests {
 				&& grinder.inventory.getItem(1).getCount() == 64;
 		}, "Grinder consumed input despite an incompatible full output slot");
 		test.openUi(ClientTestHarness.INTERACTION_POS, GenericMachineBlockEntity.class, "odd-blocked-machine-output");
+		test.onServer(server -> {
+			var grinder = ClientTestHarness.requireBlockEntity(server, ClientTestHarness.INTERACTION_POS, GenericMachineBlockEntity.class);
+			grinder.inventory.setItem(1, ItemStack.EMPTY);
+		});
+		test.waitForServer(server -> {
+			var grinder = ClientTestHarness.requireBlockEntity(server, ClientTestHarness.INTERACTION_POS, GenericMachineBlockEntity.class);
+			return grinder.inventory.getItem(1).is(TRContent.Dusts.COAL.asItem());
+		}, 140, "Grinder did not resume after the output slot was cleared");
 	}
 
 	private static void installOverclockers(MachineBaseBlockEntity machine) {

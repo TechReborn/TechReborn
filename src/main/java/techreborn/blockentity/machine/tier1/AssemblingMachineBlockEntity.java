@@ -45,7 +45,7 @@ public class AssemblingMachineBlockEntity extends GenericMachineBlockEntity impl
 		final int[] inputs = new int[]{0, 1};
 		final int[] outputs = new int[]{2};
 		this.inventory = new RebornInventory<>(4, "AssemblingMachineBlockEntity", 64, this);
-		this.crafter = new RecipeCrafter(ModRecipes.ASSEMBLING_MACHINE, this, 2, 2, this.inventory, inputs, outputs);
+		this.crafter = new RecipeCrafter(ModRecipes.ASSEMBLING_MACHINE, this, this.inventory, inputs, outputs);
 	}
 
 	// IContainerProvider

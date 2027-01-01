@@ -25,9 +25,9 @@
 package reborncore.common.crafting;
 
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
@@ -43,21 +43,15 @@ import net.minecraft.world.level.Level;
 
 public class RecipeUtils {
 	public static <T extends RebornRecipe> List<T> getRecipes(Level world, RecipeType<T> type) {
-		return streamRecipeEntries(world, type).map(RecipeHolder::value).toList();
+		return getRecipeEntries(world, type).stream().map(RecipeHolder::value).toList();
 	}
 
-	public static <T extends RebornRecipe> List<RecipeHolder<T>> getRecipeEntries(Level world, RecipeType<T> type) {
-		return streamRecipeEntries(world, type).toList();
-	}
-
-	private static <T extends RebornRecipe> Stream<RecipeHolder<T>> streamRecipeEntries(Level world, RecipeType<T> type) {
+	public static <T extends RebornRecipe> Collection<RecipeHolder<T>> getRecipeEntries(Level world, RecipeType<T> type) {
 		if (!(world instanceof ServerLevel serverWorld)) {
 			throw new IllegalArgumentException("World must be a ServerWorld");
 		}
 
-		return serverWorld.recipeAccess().getRecipes().stream()
-			.filter(recipe -> recipe.value().getType() == type)
-			.map(recipe -> (RecipeHolder<T>) recipe);
+		return serverWorld.recipeAccess().getAllOfType(type);
 	}
 
 	/**

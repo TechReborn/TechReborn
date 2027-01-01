@@ -24,85 +24,41 @@
 
 package techreborn.recipe;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
+import org.jspecify.annotations.Nullable;
 import reborncore.common.crafting.RebornRecipe;
-import reborncore.common.crafting.RecipeUtils;
+import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.recipes.RecipeCrafter;
 import reborncore.common.util.RebornInventory;
 import techreborn.blockentity.machine.tier1.RecyclerBlockEntity;
 import techreborn.config.TechRebornConfig;
 import techreborn.init.ModRecipes;
 
-import java.util.List;
-import java.util.Objects;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-
 public class RecyclerRecipeCrafter extends RecipeCrafter {
-
-	public RecyclerRecipeCrafter(BlockEntity blockEntity, RebornInventory<?> inventory, int[] inputSlots, int[] outputSlots) {
-		super(ModRecipes.RECYCLER, blockEntity, 1, 1, inventory, inputSlots, outputSlots);
+	public RecyclerRecipeCrafter(PowerAcceptorBlockEntity machine, RebornInventory<?> inventory) {
+		super(ModRecipes.RECYCLER, machine, inventory, new int[]{0}, new int[]{1});
 	}
 
 	@Override
-	public void updateCurrentRecipe() {
-		List<RebornRecipe> recipeList = RecipeUtils.getRecipes(blockEntity.getLevel(), ModRecipes.RECYCLER);
-		if (recipeList.isEmpty()) return;
-
-		// Check if current recipe still valid
-		if (currentRecipe != null) {
-			if (!isValidRecipe(currentRecipe)) {
-				resetCrafter();
+	protected void collectMatches(RecipeManager manager, @Nullable RebornRecipe activeRecipe) {
+		if (isStackValidInput(inventory.getItem(0))) {
+			var recipes = manager.getAllOfType(ModRecipes.RECYCLER);
+			if (!recipes.isEmpty()) {
+				addMatch(recipes.iterator().next().value(), new int[]{1});
 			}
 		}
-
-		if (currentRecipe == null) {
-			RebornRecipe recipe = recipeList.getFirst();
-			if (!isValidRecipe(recipe)) return;
-
-			// Sets the current recipe
-			setCurrentRecipe(recipe);
-			currentNeededTicks = 0;
-			currentNeededTicks = Math.max((int) (currentRecipe.time() * (1.0 - getSpeedMultiplier())), 1);
-		}
 	}
 
 	@Override
-	public boolean hasAllInputs(RebornRecipe recipe) {
-		boolean hasItem = false;
-		// Check if we have something recyclable in input slots
-		for (int inputSlot : inputSlots) {
-			ItemStack stack = inventory.getItem(inputSlot);
-			if (stack.isEmpty()) continue;
-			if (!RecyclerBlockEntity.canRecycle(stack)) return false;
-			hasItem = true;
-			break;
-		}
-		return hasItem;
+	public boolean isStackValidInput(ItemStack stack) {
+		return !stack.isEmpty() && RecyclerBlockEntity.canRecycle(stack);
 	}
 
 	@Override
-	public void useAllInputs() {
-		if (currentRecipe == null) {
-			return;
-		}
-		// Uses input. Foreach input slot in case of several input slots
-		for (int inputSlot : inputSlots) {
-			if (inventory.getItem(inputSlot).isEmpty()) continue;
-			inventory.shrinkSlot(inputSlot, 1);
-			break;
-		}
-	}
-
-	@Override
-	public void fitStack(ItemStack stack, int slot) {
-		final Level world = Objects.requireNonNull(blockEntity.getLevel());
-		final RandomSource random = world.getRandom();
-
-		final int randomChance = random.nextInt(TechRebornConfig.recyclerChance.get());
-		if (randomChance == 0) {
-			super.fitStack(stack, slot);
+	protected void fitStack(ItemStack output, int slot) {
+		if (machine.getLevel().getRandom().nextInt(TechRebornConfig.recyclerChance.get()) == 0) {
+			super.fitStack(output, slot);
 		}
 	}
 }

@@ -44,7 +44,7 @@ public class WireMillBlockEntity extends GenericMachineBlockEntity implements Bu
 		final int[] inputs = new int[]{0};
 		final int[] outputs = new int[]{1};
 		this.inventory = new RebornInventory<>(3, "WireMillBlockEntity", 64, this);
-		this.crafter = new RecipeCrafter(ModRecipes.WIRE_MILL, this, 1, 1, this.inventory, inputs, outputs);
+		this.crafter = new RecipeCrafter(ModRecipes.WIRE_MILL, this, this.inventory, inputs, outputs);
 	}
 
 	// IContainerProvider

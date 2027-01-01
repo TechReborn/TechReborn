@@ -45,7 +45,7 @@ public class ChemicalReactorBlockEntity extends GenericMachineBlockEntity implem
 		final int[] inputs = new int[]{0, 1};
 		final int[] outputs = new int[]{2};
 		this.inventory = new RebornInventory<>(4, "ChemicalReactorBlockEntity", 64, this);
-		this.crafter = new RecipeCrafter(ModRecipes.CHEMICAL_REACTOR, this, 2, 2, this.inventory, inputs, outputs);
+		this.crafter = new RecipeCrafter(ModRecipes.CHEMICAL_REACTOR, this, this.inventory, inputs, outputs);
 	}
 
 	// IContainerProvider

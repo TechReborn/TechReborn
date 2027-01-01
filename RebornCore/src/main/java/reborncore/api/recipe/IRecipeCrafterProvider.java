@@ -53,6 +53,6 @@ public interface IRecipeCrafterProvider extends SlotConfiguration.SlotFilter {
 		if (getRecipeCrafter() == null) {
 			return new int[]{};
 		}
-		return getRecipeCrafter().inputSlots;
+		return getRecipeCrafter().getInputSlots();
 	}
 }

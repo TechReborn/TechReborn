@@ -24,66 +24,30 @@
 
 package techreborn.recipe;
 
-import reborncore.common.crafting.RecipeUtils;
+import com.google.common.collect.Iterables;
+import net.minecraft.world.item.crafting.RecipeManager;
+import org.jspecify.annotations.Nullable;
+import reborncore.common.crafting.RebornRecipe;
+import reborncore.common.powerSystem.PowerAcceptorBlockEntity;
 import reborncore.common.recipes.RecipeCrafter;
 import reborncore.common.util.RebornInventory;
 import techreborn.init.ModRecipes;
-import techreborn.recipe.recipes.ScrapBoxRecipe;
 
-import java.util.List;
-import net.minecraft.world.level.block.entity.BlockEntity;
-
-/**
- * @author drcrazy
- */
 public class ScrapboxRecipeCrafter extends RecipeCrafter {
-	private static List<ScrapBoxRecipe> RecipeListCache = null;
-
-	/**
-	 * @param parent      {@link BlockEntity} Tile having this crafter
-	 * @param inventory   {@link RebornInventory} Inventory from parent blockEntity
-	 * @param inputSlots  {@code int[]} Slot IDs for input
-	 * @param outputSlots {@code int[]} Slot IDs for output
-	 */
-	public ScrapboxRecipeCrafter(BlockEntity parent, RebornInventory<?> inventory, int[] inputSlots, int[] outputSlots) {
-		super(ModRecipes.SCRAPBOX, parent, 1, 1, inventory, inputSlots, outputSlots);
+	public ScrapboxRecipeCrafter(PowerAcceptorBlockEntity machine, RebornInventory<?> inventory) {
+		super(ModRecipes.SCRAPBOX, machine, inventory, new int[]{0}, new int[]{1});
 	}
 
 	@Override
-	public void updateCurrentRecipe() {
-		if(RecipeListCache == null){
-			RecipeListCache = RecipeUtils.getRecipes(blockEntity.getLevel(), ModRecipes.SCRAPBOX);
-		}
-		List<ScrapBoxRecipe> scrapboxRecipeList = RecipeListCache;
-		if (scrapboxRecipeList.isEmpty()) {
+	protected void collectMatches(RecipeManager manager, @Nullable RebornRecipe activeRecipe) {
+		if (activeRecipe != null) {
+			tryMatch(activeRecipe, new int[1]);
 			return;
 		}
-
-		// Check if current recipe still valid
-		if (currentRecipe != null) {
-			if (!isValidRecipe(currentRecipe)) {
-				resetCrafter();
-				return;
-			}
+		var recipes = manager.getAllOfType(ModRecipes.SCRAPBOX);
+		if (!recipes.isEmpty() && !inventory.getItem(0).isEmpty()) {
+			int index = machine.getLevel().getRandom().nextInt(recipes.size());
+			tryMatch(Iterables.get(recipes, index).value(), new int[1]);
 		}
-
-		if (currentRecipe == null) {
-			// Sets the current recipe
-			int random = blockEntity.getLevel().getRandom().nextInt(scrapboxRecipeList.size());
-			ScrapBoxRecipe recipe = scrapboxRecipeList.get(random);
-
-			if (isValidRecipe(recipe)) {
-				setCurrentRecipe(recipe);
-				this.currentNeededTicks = Math.max((int) (currentRecipe.time() * (1.0 - getSpeedMultiplier())), 1);
-				this.currentTickTime = 0;
-			}
-		}
-	}
-
-	@Override
-	protected void completeCraft(){
-		super.completeCraft();
-		// reset recipe so we will pick another random output
-		resetCrafter();
 	}
 }

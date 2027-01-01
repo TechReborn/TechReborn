@@ -45,10 +45,8 @@ public class RecyclerBlockEntity extends GenericMachineBlockEntity implements Bu
 
 	public RecyclerBlockEntity(BlockPos pos, BlockState state) {
 		super(TRBlockEntities.RECYCLER, pos, state, "Recycler", TechRebornConfig.recyclerMaxInput.get(), TechRebornConfig.recyclerMaxEnergy.get(), TRContent.Machine.RECYCLER.block, 2);
-		final int[] inputs = new int[]{0};
-		final int[] outputs = new int[]{1};
 		this.inventory = new RebornInventory<>(3, "RecyclerBlockEntity", 64, this);
-		this.crafter = new RecyclerRecipeCrafter(this, this.inventory, inputs, outputs);
+		this.crafter = new RecyclerRecipeCrafter(this, this.inventory);
 	}
 
 	public static boolean canRecycle(ItemStack stack) {

@@ -29,7 +29,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import techreborn.TechReborn;
 import techreborn.init.TRContent;
@@ -44,9 +43,8 @@ public class TRRecipeHandler {
 		MinecraftServer server = playerMP.level().getServer();
 		if (server == null) return;
 		RecipeManager recipeManager = server.getRecipeManager();
-		RecipeMap preparedRecipes = recipeManager.recipes;
 
-		Collection<RecipeHolder<?>> recipeList = preparedRecipes.byType(RecipeType.CRAFTING).stream()
+		Collection<RecipeHolder<?>> recipeList = recipeManager.getAllOfType(RecipeType.CRAFTING).stream()
 			.filter(TRRecipeHandler::isRecipeValid)
 			.collect(Collectors.toCollection(ArrayList::new));
 		playerMP.awardRecipes(recipeList);
