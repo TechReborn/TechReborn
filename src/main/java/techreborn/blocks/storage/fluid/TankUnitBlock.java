@@ -24,6 +24,7 @@
 
 package techreborn.blocks.storage.fluid;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -95,15 +96,10 @@ public class TankUnitBlock extends BlockMachineBase {
 			FluidValue fluidValue = FluidValue.BUCKET.multiply(amount);
 			Tank tankInstance = tankUnitEntity.getTank();
 
-			if(new FluidInstance(fluid).isEmptyFluid()){
-				FluidValue amountInTank = tankInstance.getFluidInstance().getAmount();
-
-				// If tank has content, fill up user's inventory
-				if(amountInTank.equalOrMoreThan(FluidValue.BUCKET)){
-
-					// Amount to transfer is whatever is lower (stack count or tank level)
-					int amountTransferBuckets = (int) Math.min(amountInTank.getRawValue() / FluidValue.BUCKET.getRawValue(), stackInHand.getCount());
-
+			if (new FluidInstance(fluid).isEmptyFluid()) {
+				long availableBuckets = tankInstance.getAmount() / FluidConstants.BUCKET;
+				int amountTransferBuckets = (int) Math.min(availableBuckets, amount);
+				if (amountTransferBuckets > 0) {
 					// Remove items from player
 					stackInHand.shrink(amountTransferBuckets);
 

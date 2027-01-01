@@ -194,12 +194,6 @@ public class TRContent {
 	public static Item SCRAP_BOX;
 	public static Item MANUAL;
 
-	/**
-	 * @deprecated Use {@link Cells#EMPTY} instead. This field is kept for backward compatibility.
-	 */
-	@Deprecated
-	public static Item CELL;
-
 	//Quantum Suit
 	public static QuantumSuitItem QUANTUM_HELMET;
 	public static QuantumSuitItem QUANTUM_CHESTPLATE;
@@ -492,45 +486,33 @@ public class TRContent {
 	}
 
 	public enum Cables implements BlockInfo {
-		COPPER(128, 12.0, true, RcEnergyTier.MEDIUM, true),
-		TIN(32, 12.0, true, RcEnergyTier.LOW),
-		GOLD(512, 12.0, true, RcEnergyTier.HIGH),
-		HV(2048, 12.0, true, RcEnergyTier.EXTREME),
-		GLASSFIBER(8192, 12.0, false, RcEnergyTier.INSANE),
-		INSULATED_COPPER(128, 10.0, false, RcEnergyTier.MEDIUM, true),
-		INSULATED_GOLD(512, 10.0, false, RcEnergyTier.HIGH),
-		INSULATED_HV(2048, 10.0, false, RcEnergyTier.EXTREME),
-		SUPERCONDUCTOR(Integer.MAX_VALUE / 4, 10.0, false, RcEnergyTier.INFINITE);
-
+		COPPER(12.0, true, RcEnergyTier.MEDIUM, true),
+		TIN(12.0, true, RcEnergyTier.LOW),
+		GOLD(12.0, true, RcEnergyTier.HIGH),
+		HV(12.0, true, RcEnergyTier.EXTREME),
+		GLASSFIBER(12.0, false, RcEnergyTier.INSANE),
+		INSULATED_COPPER(10.0, false, RcEnergyTier.MEDIUM, true),
+		INSULATED_GOLD(10.0, false, RcEnergyTier.HIGH),
+		INSULATED_HV(10.0, false, RcEnergyTier.EXTREME),
+		SUPERCONDUCTOR(10.0, false, RcEnergyTier.INFINITE);
 
 		public final String name;
 		public final CableBlock block;
 		private final List<CableBlock> blocks;
 		public final @Nullable WeatheringCopperCollection<CableBlock> variants;
 
-		/**
-		 * @deprecated Use {@link #getTransferRate()} instead to respect the config dynamically.
-		 */
-		@Deprecated
-		public final int transferRate;
-		public final int defaultTransferRate;
 		public final double cableThickness;
 		public final boolean canKill;
-		public final boolean defaultCanKill;
 		public final RcEnergyTier tier;
 
-
-		Cables(int transferRate, double cableThickness, boolean canKill, RcEnergyTier tier) {
-			this(transferRate, cableThickness, canKill, tier, false);
+		Cables(double cableThickness, boolean canKill, RcEnergyTier tier) {
+			this(cableThickness, canKill, tier, false);
 		}
 
-		Cables(int transferRate, double cableThickness, boolean canKill, RcEnergyTier tier, boolean oxidizable) {
+		Cables(double cableThickness, boolean canKill, RcEnergyTier tier, boolean oxidizable) {
 			name = this.toString().toLowerCase(Locale.ROOT);
-			this.transferRate = transferRate;
-			this.defaultTransferRate = transferRate;
 			this.cableThickness = cableThickness / 2 / 16;
 			this.canKill = canKill;
-			this.defaultCanKill = canKill;
 			this.tier = tier;
 			if (oxidizable) {
 				var variantsByName = WeatheringCopperCollection.PREFIXES.map(prefix -> name + "_" + prefix + "cable");
@@ -1146,11 +1128,6 @@ public class TRContent {
 		public Item asItem() {
 			return item;
 		}
-	}
-
-	static {
-		// Initialize the CELL backward-compat field after Cells enum is loaded
-		CELL = Cells.EMPTY.asItem();
 	}
 
 	public enum Dusts implements ItemInfo, TagConvertible<Item> {

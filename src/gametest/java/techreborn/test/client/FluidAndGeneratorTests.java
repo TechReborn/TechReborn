@@ -26,6 +26,7 @@ package techreborn.test.client;
 
 import java.util.List;
 
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
+import reborncore.common.fluid.FluidUtils;
 import techreborn.blockentity.generator.BaseFluidGeneratorBlockEntity;
 import techreborn.blockentity.machine.tier2.PumpBlockEntity;
 import techreborn.blockentity.storage.fluid.TankUnitBaseBlockEntity;
@@ -58,6 +60,7 @@ final class FluidAndGeneratorTests {
 		testFluidVisibility(test);
 		testOilAndCompressedAir(test);
 		testItemsFloatInOil(test);
+		testContainerChecksDuringTransfer(test);
 		testTankCellInteractions(test);
 		testPumpCollectsSourceFluid(test);
 		testFluidGeneratorLifecycle(test);
@@ -98,7 +101,7 @@ final class FluidAndGeneratorTests {
 		test.setBlock(pos.above(), ModFluids.OIL.getBlock());
 		test.waitForServer(server -> {
 			var player = server.getPlayerList().getPlayers().getFirst();
-			return player.isEyeInFluid(ModFluids.OIL.getFluid().builtInRegistryHolder().key())
+			return player.isEyeInFluid(ModFluids.OIL.getFluid().getFluidKey())
 				&& player.getAirSupply() < player.getMaxAirSupply();
 		}, 20, "Submerged player did not lose air in oil");
 		test.assertServer(server -> {
@@ -110,7 +113,7 @@ final class FluidAndGeneratorTests {
 		test.setBlock(pos.above(), ModFluids.COMPRESSED_AIR.getBlock());
 		test.waitForServer(server -> {
 			var player = server.getPlayerList().getPlayers().getFirst();
-			return player.isEyeInFluid(ModFluids.COMPRESSED_AIR.getFluid().builtInRegistryHolder().key())
+			return player.isEyeInFluid(ModFluids.COMPRESSED_AIR.getFluid().getFluidKey())
 				&& player.getAirSupply() == player.getMaxAirSupply();
 		}, 20, "Player did not recover air in compressed air");
 		test.waitTicks(3);
@@ -134,6 +137,23 @@ final class FluidAndGeneratorTests {
 		test.waitForServer(server -> !ClientTestHarness.level(server).getEntitiesOfClass(ItemEntity.class,
 			new AABB(pos), item -> item.getItem().is(Items.IRON_INGOT) && item.getY() > startY).isEmpty(),
 			20, "Submerged iron ingot did not rise in oil");
+	}
+
+	private static void testContainerChecksDuringTransfer(ClientTestHarness test) {
+		test.onServer(server -> {
+			ItemStack waterCell = TRContent.Cells.WATER.getStack();
+			try (Transaction transaction = Transaction.openOuter()) {
+				if (!FluidUtils.isContainerEmpty(TRContent.Cells.EMPTY.getStack())) {
+					throw new AssertionError("Empty cell should accept fluid");
+				}
+				if (FluidUtils.isContainerEmpty(waterCell) || FluidUtils.isContainerEmpty(new ItemStack(Items.STICK))) {
+					throw new AssertionError("Only empty fluid containers should be classified as empty");
+				}
+				if (!FluidUtils.containsMatchingFluid(waterCell, fluid -> fluid == Fluids.WATER)) {
+					throw new AssertionError("Expected water in the cell during a transfer");
+				}
+			}
+		});
 	}
 
 	private static void testTankCellInteractions(ClientTestHarness test) {

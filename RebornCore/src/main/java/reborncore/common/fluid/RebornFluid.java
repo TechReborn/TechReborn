@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
@@ -55,6 +56,10 @@ public class RebornFluid extends FlowingFluid {
 			.bucketItem(bucketId).soundEvent(SoundEvents.BUCKET_FILL).explosionResistance(100F));
 		this.fluidSettings = fluidSettings;
 		this.fluidBlockSupplier = fluidBlockSupplier;
+	}
+
+	public ResourceKey<Fluid> getFluidKey() {
+		return defaultFluidState().typeHolder().unwrapKey().orElseThrow();
 	}
 
 	public FluidSettings getFluidSettings() {
@@ -74,7 +79,7 @@ public class RebornFluid extends FlowingFluid {
 		}
 		if (behavior == FluidBehavior.GAS) {
 			// Vanilla applies a swimming impulse instead of a ground jump in deep fluids.
-			if (entity.onGround() && entity.isJumping() && entity.isFluidDeepEnoughToSwim(builtInRegistryHolder().key())) {
+			if (entity.onGround() && entity.isJumping() && entity.isFluidDeepEnoughToSwim(getFluidKey())) {
 				entity.jumpFromGround();
 			}
 			entity.travelInAir(input);

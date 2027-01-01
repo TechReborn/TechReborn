@@ -99,20 +99,12 @@ public final class GuiSprites {
 		);
 	}
 
-	public static void drawSpriteStretched(GuiGraphicsExtractor drawContext, SpriteId spriteIdentifier, int x, int y, int width, int height, int textureWidth, int textureHeight, RenderTarget gui) {
-		drawSpriteStretched(drawContext, spriteIdentifier, x, y, width, height, textureWidth, textureHeight, gui.getGuiLeft(), gui.getGuiTop());
-	}
-
 	public static void drawSpriteStretched(GuiGraphicsExtractor drawContext, SpriteId spriteIdentifier, int x, int y, int width, int height, int textureWidth, int textureHeight) {
-		drawSpriteStretched(drawContext, spriteIdentifier, x, y, width, height, textureWidth, textureHeight, 0, 0);
-	}
-
-	public static void drawSpriteStretched(GuiGraphicsExtractor drawContext, SpriteId spriteIdentifier, int x, int y, int width, int height, int textureWidth, int textureHeight, int sx, int sy) {
 		if (width <= 0 || height <= 0) {
 			return;
 		}
 
-		drawContext.enableScissor(x + sx, y + sy, x + width + sx, y + height + sy);
+		drawContext.enableScissor(x, y, x + width, y + height);
 		drawSpriteStretched(
 			drawContext,
 			spriteIdentifier,

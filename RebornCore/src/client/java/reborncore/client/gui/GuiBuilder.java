@@ -58,9 +58,7 @@ public class GuiBuilder {
 	public static final GuiBuilder INSTANCE = new GuiBuilder();
 
 	private static final Component SPACE_TEXT = Component.literal(" ");
-	@Deprecated
-	public static final Identifier GUI_ELEMENTS = Identifier.fromNamespaceAndPath("reborncore", "textures/gui/guielements.png");
-	private static final boolean EXPERIMENTAL_PROGRESS_BAR = false;
+	private static final Identifier GUI_ELEMENTS = Identifier.fromNamespaceAndPath("reborncore", "textures/gui/guielements.png");
 
 	private GuiBuilder() {
 	}
@@ -434,27 +432,7 @@ public class GuiBuilder {
 			y += gui.getGuiTop();
 		}
 
-		drawSpriteStretched(drawContext, direction.baseSprite, x, y, direction.width, direction.height);
-		int j = (int) ((double) progress / (double) maxProgress * 16);
-		if (j < 0) {
-			j = 0;
-		}
-
-		if (EXPERIMENTAL_PROGRESS_BAR) {
-			switch (direction) {
-				case RIGHT, LEFT -> drawSpriteStretched(drawContext, direction.overlaySprite, x, y, j, 10, direction.width, direction.height, gui);
-				case UP, DOWN -> drawSpriteStretched(drawContext, direction.overlaySprite, x, y, 10, j, direction.width, direction.height, gui);
-			}
-		} else {
-			switch (direction) {
-				case RIGHT -> drawContext.blit(GuiPipeline.TEXTURED, GUI_ELEMENTS, x, y, direction.xActive, direction.yActive, j, 10, 256, 256);
-				case LEFT -> drawContext.blit(GuiPipeline.TEXTURED, GUI_ELEMENTS, x + 16 - j, y, direction.xActive + 16 - j, direction.yActive, j, 10, 256, 256);
-				case UP -> drawContext.blit(GuiPipeline.TEXTURED, GUI_ELEMENTS, x, y + 16 - j, direction.xActive, direction.yActive + 16 - j, 10, j, 256, 256);
-				case DOWN -> drawContext.blit(GuiPipeline.TEXTURED, GUI_ELEMENTS, x, y, direction.xActive, direction.yActive, 10, j, 256, 256);
-			}
-		}
-
-		final TextureAtlasSprite sprite = GuiBase.getSprite(direction.baseSprite);
+		direction.draw(drawContext, x, y, (double) progress / maxProgress);
 
 		if (gui.isPointInRect(x, y, direction.width, direction.height, mouseX, mouseY)) {
 			int percentage = percentage(maxProgress, progress);
@@ -569,11 +547,11 @@ public class GuiBuilder {
 		FluidValue amount = FluidValue.EMPTY;
 		if (!isTankEmpty) {
 			amount = fluid.getAmount();
-			percentage = percentage(maxCapacity.getRawValue(), amount.getRawValue());
+			percentage = percentage(maxCapacity.rawValue(), amount.rawValue());
 		}
 		drawSpriteStretched(drawContext, GuiSprites.TANK_BACKGROUND, x, y, 22, 56);
 		if (!isTankEmpty) {
-			drawFluid(drawContext, gui, fluid, x + 4, y + 4, 14, 48, maxCapacity.getRawValue());
+			drawFluid(drawContext, gui, fluid, x + 4, y + 4, 14, 48, maxCapacity.rawValue());
 		}
 		drawSpriteStretched(drawContext, GuiSprites.TANK_FOREGROUND, x + 3, y + 3, 16, 50);
 
@@ -625,7 +603,7 @@ public class GuiBuilder {
 			.sprite();
 		int color = FluidVariantRendering.getColor(fluid.fluidVariant());
 
-		final int drawHeight = (int) (fluid.getAmount().getRawValue() / (maxCapacity * 1F) * height);
+		final int drawHeight = (int) (fluid.getAmount().rawValue() / (maxCapacity * 1F) * height);
 		y += height - drawHeight;
 		int count = drawHeight / width;
 		int remainder = drawHeight % width;
@@ -697,28 +675,34 @@ public class GuiBuilder {
 	}
 
 	public enum ProgressDirection {
-		RIGHT(58, 150, 74, 150, 16, 10),
-		LEFT(74, 160, 58, 160, 16, 10),
-		DOWN(78, 170, 88, 170, 10, 16),
-		UP(58, 170, 68, 170, 10, 16);
+		RIGHT(16, 10),
+		LEFT(16, 10),
+		DOWN(10, 16),
+		UP(10, 16);
+
 		public final SpriteId baseSprite;
 		public final SpriteId overlaySprite;
-		public final int x;
-		public final int y;
-		public final int xActive;
-		public final int yActive;
 		public final int width;
 		public final int height;
 
-		ProgressDirection(int x, int y, int xActive, int yActive, int width, int height) {
+		ProgressDirection(int width, int height) {
 			this.baseSprite = GuiSprites.create("progress_%s_base".formatted(name().toLowerCase(Locale.ROOT)));
 			this.overlaySprite = GuiSprites.create("progress_%s_overlay".formatted(name().toLowerCase(Locale.ROOT)));
-			this.x = x;
-			this.y = y;
-			this.xActive = xActive;
-			this.yActive = yActive;
 			this.width = width;
 			this.height = height;
+		}
+
+		public void draw(GuiGraphicsExtractor drawContext, int x, int y, double progress) {
+			drawSpriteStretched(drawContext, baseSprite, x, y, width, height);
+
+			double fraction = Math.clamp(progress, 0.0, 1.0);
+			boolean horizontal = this == RIGHT || this == LEFT;
+			int filledWidth = horizontal ? (int) (width * fraction) : width;
+			int filledHeight = horizontal ? height : (int) (height * fraction);
+			int offsetX = this == LEFT ? width - filledWidth : 0;
+			int offsetY = this == UP ? height - filledHeight : 0;
+			drawContext.blitSprite(GuiPipeline.TEXTURED, overlaySprite.texture(), width, height,
+				offsetX, offsetY, x + offsetX, y + offsetY, filledWidth, filledHeight);
 		}
 	}
 }

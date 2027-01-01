@@ -442,7 +442,7 @@ class ExtractorRecipesProvider extends TechRebornRecipesProvider {
 		TRContent.Cells.values().findAll { it != TRContent.Cells.EMPTY }.each { cell ->
 			offerExtractorRecipe {
 				ingredients cell.asItem()
-				outputs TRContent.CELL
+				outputs TRContent.Cells.EMPTY
 				source cell.asItem()
 				power exPower
 				time exTime

@@ -73,7 +73,7 @@ public class GuiTankUnit extends GuiBase<BuiltScreenHandler> {
 			drawContext.text(font, Component.translatable("gui.techreborn.tank.amount"), 10, 50, theme.titleColor().rgba(), false);
 			drawContext.text(font, fluid.getAmount().toString(), 10, 60, theme.titleColor().rgba(), false);
 
-			String percentFilled = String.valueOf((int) ((double) fluid.getAmount().getRawValue() / (double) tankEntity.getTank().getFluidValueCapacity().getRawValue() * 100));
+			int percentFilled = (int) ((double) fluid.getAmount().rawValue() / tankEntity.getTank().getCapacity() * 100);
 
 			drawContext.text(font, Component.translatable("gui.techreborn.unit.used").append(percentFilled + "%"), 10, 70, theme.titleColor().rgba(), false);
 

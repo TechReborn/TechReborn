@@ -36,11 +36,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
-import reborncore.common.util.NBTSerializable;
 
 import java.util.*;
 
-public class FluidConfiguration implements NBTSerializable {
+public class FluidConfiguration {
 	private static final StreamCodec<ByteBuf, Map<Direction, FluidConfig>> SIDE_MAP_PACKET_CODEC = ByteBufCodecs.map(
 		HashMap::new,
 		Direction.STREAM_CODEC,
@@ -108,10 +107,10 @@ public class FluidConfiguration implements NBTSerializable {
 			@Nullable
 			Storage<FluidVariant> tank = getTank(machineBase, facing);
 			if (autoInput() && fluidConfig.getIoConfig().isInsert()) {
-				StorageUtil.move(tank, machineBase.getTank(), fv -> true, machineBase.fluidTransferAmount().getRawValue(), null);
+				StorageUtil.move(tank, machineBase.getTank(), fv -> true, machineBase.fluidTransferAmount().rawValue(), null);
 			}
 			if (autoOutput() && fluidConfig.getIoConfig().isExtract()) {
-				StorageUtil.move(machineBase.getTank(), tank, fv -> true, machineBase.fluidTransferAmount().getRawValue(), null);
+				StorageUtil.move(machineBase.getTank(), tank, fv -> true, machineBase.fluidTransferAmount().rawValue(), null);
 			}
 		}
 	}
@@ -138,14 +137,12 @@ public class FluidConfiguration implements NBTSerializable {
 		this.output = output;
 	}
 
-	@Override
 	public void write(ValueOutput view) {
 		Arrays.stream(Direction.values()).forEach(facing -> sideMap.get(facing).write(view.child("side_" + facing.ordinal())));
 		view.putBoolean("input", input);
 		view.putBoolean("output", output);
 	}
 
-	@Override
 	public void read(ValueInput view) {
 		sideMap.clear();
 		Arrays.stream(Direction.values()).forEach(facing -> {
@@ -157,7 +154,7 @@ public class FluidConfiguration implements NBTSerializable {
 		output = view.getBooleanOr("output", false);
 	}
 
-	public static class FluidConfig implements NBTSerializable {
+	public static class FluidConfig {
 		public static final StreamCodec<ByteBuf, FluidConfig> PACKET_CODEC = StreamCodec.composite(
 			Direction.STREAM_CODEC, FluidConfig::getSide,
 			ExtractConfig.PACKET_CODEC, FluidConfig::getIoConfig,
@@ -189,13 +186,11 @@ public class FluidConfiguration implements NBTSerializable {
 			return ioConfig;
 		}
 
-		@Override
 		public void write(ValueOutput view) {
 			view.putInt("side", side.ordinal());
 			view.putInt("config", ioConfig.ordinal());
 		}
 
-		@Override
 		public void read(ValueInput view) {
 			side = Direction.values()[view.getIntOr("side", 0)];
 			ioConfig = FluidConfiguration.ExtractConfig.values()[view.getIntOr("config", 0)];

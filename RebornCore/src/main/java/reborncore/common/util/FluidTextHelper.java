@@ -32,7 +32,7 @@ import reborncore.common.fluid.FluidValue;
  */
 public class FluidTextHelper {
 	public static String getValueDisplay(FluidValue value) {
-		return getUnicodeMillibuckets(value.getRawValue(), false);
+		return getUnicodeMillibuckets(value.rawValue(), false);
 	}
 
 	/**
@@ -81,13 +81,13 @@ public class FluidTextHelper {
 	 * </pre>
 	 */
 	public static String getUnicodeMillibuckets(long droplets, boolean simplify) {
-		String result = "" + droplets / 81;
-
-		if (droplets % 81 != 0) {
-			result += " " + getUnicodeFraction(droplets % 81, 81, simplify);
+		long millibuckets = droplets / FluidValue.DROPLETS_PER_MILLIBUCKET;
+		long remainder = droplets % FluidValue.DROPLETS_PER_MILLIBUCKET;
+		if (remainder == 0) {
+			return Long.toString(millibuckets);
 		}
 
-		return result;
+		return millibuckets + " " + getUnicodeFraction(remainder, FluidValue.DROPLETS_PER_MILLIBUCKET, simplify);
 	}
 
 	private static final char[] SUPERSCRIPT = new char[] { '\u2070', '\u00b9', '\u00b2', '\u00b3', '\u2074', '\u2075', '\u2076', '\u2077', '\u2078',

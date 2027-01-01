@@ -56,9 +56,7 @@ import reborncore.api.blockentity.IUpgrade;
 import reborncore.api.blockentity.IUpgradeable;
 import reborncore.common.BaseBlockEntityProvider;
 import reborncore.common.blockentity.MachineBaseBlockEntity;
-import reborncore.common.fluid.FluidUtils;
 import reborncore.common.util.ItemHandlerUtils;
-import reborncore.common.util.Tank;
 import reborncore.common.util.WrenchUtils;
 
 public abstract class BlockMachineBase extends BaseBlockEntityProvider implements WorldlyContainerHolder {
@@ -176,13 +174,6 @@ public abstract class BlockMachineBase extends BaseBlockEntityProvider implement
 		// We extended BlockTileBase. Thus, we should always have blockEntity entity. I hope.
 		if (blockEntity == null) {
 			return InteractionResult.PASS;
-		}
-
-		if (blockEntity instanceof MachineBaseBlockEntity) {
-			Tank tank = ((MachineBaseBlockEntity) blockEntity).getTank();
-			if (tank != null && FluidUtils.interactWithFluidHandler(playerIn, tank)) {
-				return InteractionResult.SUCCESS;
-			}
 		}
 
 		if (!stack.isEmpty()) {

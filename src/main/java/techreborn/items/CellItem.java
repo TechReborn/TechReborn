@@ -85,7 +85,7 @@ public class CellItem extends Item implements ItemFluidInfo {
 
 	@SuppressWarnings("deprecation")
 	private void playEmptyingSound(@Nullable Player playerEntity, LevelAccessor world, BlockPos blockPos, Fluid fluid) {
-		SoundEvent soundEvent = fluid.builtInRegistryHolder().is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
+		SoundEvent soundEvent = fluid.defaultFluidState().is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
 		world.playSound(playerEntity, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
 	}
 
@@ -107,7 +107,7 @@ public class CellItem extends Item implements ItemFluidInfo {
 			return hitResult != null && this.placeFluid(player, world, hitResult.getBlockPos().relative(hitResult.getDirection()), null, filledCell);
 		} else {
 			@SuppressWarnings("deprecation")
-			boolean evaporates = world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos) && fluid.builtInRegistryHolder().is(FluidTags.WATER);
+			boolean evaporates = world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos) && fluid.defaultFluidState().is(FluidTags.WATER);
 			if (evaporates) {
 				int i = pos.getX();
 				int j = pos.getY();

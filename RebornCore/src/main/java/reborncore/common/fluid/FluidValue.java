@@ -37,38 +37,45 @@ import net.minecraft.util.GsonHelper;
 import reborncore.common.util.FluidTextHelper;
 
 public record FluidValue(long rawValue) {
+	public static final long DROPLETS_PER_MILLIBUCKET = FluidConstants.BUCKET / 1000;
 	public static final FluidValue EMPTY = new FluidValue(0);
 	public static final FluidValue BUCKET_QUARTER = new FluidValue(FluidConstants.BUCKET / 4);
 	public static final FluidValue BUCKET = new FluidValue(FluidConstants.BUCKET);
 
 	public static final Codec<FluidValue> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-		Codec.LONG.fieldOf("value").forGetter(FluidValue::getRawValue)
-	).apply(instance, FluidValue::fromRaw));
+		Codec.LONG.fieldOf("value").forGetter(FluidValue::rawValue)
+	).apply(instance, FluidValue::new));
 	public static final StreamCodec<ByteBuf, FluidValue> PACKET_CODEC = StreamCodec.composite(
-		ByteBufCodecs.VAR_LONG, FluidValue::getRawValue,
+		ByteBufCodecs.VAR_LONG, FluidValue::rawValue,
 		FluidValue::new
 	);
 
+	public FluidValue {
+		rawValue = Math.max(0, rawValue);
+	}
+
 	public static FluidValue fromMillibuckets(long millibuckets) {
-		return new FluidValue(millibuckets * 81);
+		return new FluidValue(millibuckets * DROPLETS_PER_MILLIBUCKET);
 	}
 
 	public FluidValue multiply(long value) {
-		return fromRaw(rawValue * value);
+		return new FluidValue(rawValue * value);
 	}
 
-	public FluidValue fraction(long divider) {return fromRaw(rawValue / divider);}
+	public FluidValue fraction(long divider) {
+		return new FluidValue(rawValue / divider);
+	}
 
 	public FluidValue add(FluidValue fluidValue) {
-		return fromRaw(rawValue + fluidValue.rawValue);
+		return new FluidValue(rawValue + fluidValue.rawValue);
 	}
 
 	public FluidValue subtract(FluidValue fluidValue) {
-		return fromRaw(rawValue - fluidValue.rawValue);
+		return new FluidValue(rawValue - fluidValue.rawValue);
 	}
 
 	public FluidValue min(FluidValue fluidValue) {
-		return fromRaw(Math.min(rawValue, fluidValue.rawValue));
+		return new FluidValue(Math.min(rawValue, fluidValue.rawValue));
 	}
 
 	public boolean isEmpty() {
@@ -96,20 +103,6 @@ public record FluidValue(long rawValue) {
 		return FluidTextHelper.getValueDisplay(this) + " Mb";
 	}
 
-	//TODO move away from using this
-	@Deprecated
-	public long getRawValue() {
-		return rawValue;
-	}
-
-	@Deprecated
-	public static FluidValue fromRaw(long rawValue) {
-		if (rawValue < 0) {
-			rawValue = 0;
-		}
-		return new FluidValue(rawValue);
-	}
-
 	public static FluidValue parseFluidValue(JsonElement jsonElement) {
 		if (jsonElement.isJsonObject()) {
 			final JsonObject jsonObject = jsonElement.getAsJsonObject();
@@ -118,7 +111,7 @@ public record FluidValue(long rawValue) {
 				return BUCKET.multiply(buckets);
 			} else if (jsonObject.has("droplets")) {
 				long droplets = GsonHelper.getAsLong(jsonObject, "droplets");
-				return fromRaw(droplets);
+				return new FluidValue(droplets);
 			}
 		} else if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
 			// TODO add a warning here

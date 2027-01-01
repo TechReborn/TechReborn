@@ -44,7 +44,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.apache.commons.lang3.Validate;
 import org.jspecify.annotations.Nullable;
-import reborncore.common.util.NBTSerializable;
 import reborncore.common.util.RebornInventory;
 
 import java.util.*;
@@ -52,7 +51,7 @@ import java.util.stream.Collectors;
 
 import static reborncore.RebornCore.LOGGER;
 
-public class SlotConfiguration implements NBTSerializable {
+public class SlotConfiguration {
 	public static final StreamCodec<ByteBuf, SlotConfiguration> PACKET_CODEC = SlotConfigHolder.PACKET_CODEC
 		.apply(ByteBufCodecs.list())
 		.map(SlotConfiguration::new, SlotConfiguration::getSlotDetails);
@@ -131,7 +130,6 @@ public class SlotConfiguration implements NBTSerializable {
 		return slotDetails.stream().map(slotConfigHolder -> slotConfigHolder.getSideDetail(facing)).collect(Collectors.toList());
 	}
 
-	@Override
 	public void write(ValueOutput view) {
 		view.putInt("size", slotDetails.size());
 		for (int i = 0; i < slotDetails.size(); i++) {
@@ -139,7 +137,6 @@ public class SlotConfiguration implements NBTSerializable {
 		}
 	}
 
-	@Override
 	public void read(ValueInput view) {
 		int size = view.getIntOr("size", 0);
 		for (int i = 0; i < size; i++) {
@@ -149,7 +146,7 @@ public class SlotConfiguration implements NBTSerializable {
 		}
 	}
 
-	public static class SlotConfigHolder implements NBTSerializable {
+	public static class SlotConfigHolder {
 		public static final StreamCodec<ByteBuf, SlotConfigHolder> PACKET_CODEC = StreamCodec.composite(
 			ByteBufCodecs.INT, SlotConfigHolder::getSlotID,
 			ByteBufCodecs.map(HashMap::new, Direction.STREAM_CODEC, SlotConfig.PACKET_CODEC), SlotConfigHolder::getSideMap,
@@ -276,7 +273,6 @@ public class SlotConfiguration implements NBTSerializable {
 			return sideMap;
 		}
 
-		@Override
 		public void write(ValueOutput view) {
 			view.putInt("slotID", slotID);
 			Arrays.stream(Direction.values()).forEach(facing -> sideMap.get(facing).write(view.child("side_" + facing.ordinal())));
@@ -288,7 +284,6 @@ public class SlotConfiguration implements NBTSerializable {
 			}
 		}
 
-		@Override
 		public void read(ValueInput view) {
 			sideMap.clear();
 			slotID = view.getIntOr("slotID", 0);
@@ -307,7 +302,7 @@ public class SlotConfiguration implements NBTSerializable {
 		}
 	}
 
-	public static class SlotConfig implements NBTSerializable {
+	public static class SlotConfig {
 		public static final StreamCodec<ByteBuf, SlotConfig> PACKET_CODEC = StreamCodec.composite(
 			Direction.STREAM_CODEC, SlotConfig::getSide,
 			SlotIO.PACKET_CODEC, SlotConfig::getSlotIO,
@@ -383,14 +378,12 @@ public class SlotConfiguration implements NBTSerializable {
 			);
 		}
 
-		@Override
 		public void write(ValueOutput view) {
 			view.putInt("side", side.ordinal());
 			slotIO.write(view.child("config"));
 			view.putInt("slot", slotID);
 		}
 
-		@Override
 		public void read(ValueInput view) {
 			side = Direction.values()[view.getIntOr("side", 0)];
 			view.child("config").ifPresent(config -> {
@@ -400,7 +393,7 @@ public class SlotConfiguration implements NBTSerializable {
 		}
 	}
 
-	public static class SlotIO implements NBTSerializable {
+	public static class SlotIO {
 		public static final StreamCodec<ByteBuf, SlotIO> PACKET_CODEC = StreamCodec.composite(
 			ExtractConfig.PACKET_CODEC, SlotIO::getIoConfig,
 			SlotIO::new
@@ -420,12 +413,10 @@ public class SlotConfiguration implements NBTSerializable {
 			return ioConfig;
 		}
 
-		@Override
 		public void write(ValueOutput view) {
 			view.putInt("config", ioConfig.ordinal());
 		}
 
-		@Override
 		public void read(ValueInput view) {
 			ioConfig = ExtractConfig.values()[view.getIntOr("config", 0)];
 		}

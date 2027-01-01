@@ -123,7 +123,7 @@ public class MachineRecipeDisplay<R extends RebornRecipe> implements Display {
 		}
 		if (recipe instanceof RebornFluidRecipe) {
 			this.fluidInstance = ((RebornFluidRecipe) recipe).fluid();
-			inputs.add(EntryIngredients.of(fluidInstance.fluid(), fluidInstance.getAmount().getRawValue()));
+			inputs.add(EntryIngredients.of(fluidInstance.fluid(), fluidInstance.getAmount().rawValue()));
 		}
 	}
 

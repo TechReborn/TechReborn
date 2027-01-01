@@ -31,7 +31,6 @@ import reborncore.common.crafting.RebornRecipe;
 import reborncore.common.crafting.RebornRecipeInput;
 import reborncore.common.crafting.SizedIngredient;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -54,7 +53,7 @@ public record RollingMachineRecipe(RecipeType<? extends RollingMachineRecipe> ty
 		ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list()), RebornRecipe::outputs,
 		ByteBufCodecs.INT, RebornRecipe::power,
 		ByteBufCodecs.INT, RebornRecipe::time,
-		ShapedRecipe.SERIALIZER.streamCodec(), RollingMachineRecipe::getShapedRecipe,
+		ShapedRecipe.STREAM_CODEC, RollingMachineRecipe::getShapedRecipe,
 		(ingredients, outputs, power, time, shaped) -> new RollingMachineRecipe(type, power, time, shaped)
 	);
 
@@ -62,7 +61,7 @@ public record RollingMachineRecipe(RecipeType<? extends RollingMachineRecipe> ty
 	public List<ItemStackTemplate> outputs() {
 		// Input does not affect the result
 		ItemStack stack = shapedRecipe.assemble(null);
-		return Collections.singletonList(new ItemStackTemplate(stack.getItem().builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch()));
+		return List.of(ItemStackTemplate.fromStack(stack));
 	}
 
 	@Override

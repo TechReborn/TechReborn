@@ -193,18 +193,8 @@ public class ReiPlugin implements REIClientPlugin {
 
 	public static Widget createProgressBar(int x, int y, double animationDuration, GuiBuilder.ProgressDirection direction) {
 		return Widgets.createDrawableWidget((drawContext, mouseX, mouseY, delta) -> {
-			drawSpriteStretched(drawContext, direction.baseSprite, x, y, direction.width, direction.height);
-			int j = (int) ((System.currentTimeMillis() / animationDuration) % 1.0 * 16.0);
-			if (j < 0) {
-				j = 0;
-			}
-
-			switch (direction) {
-				case RIGHT -> drawContext.blit(GuiPipeline.TEXTURED, GuiBuilder.GUI_ELEMENTS, x, y, direction.xActive, direction.yActive, j, 10, 256, 256);
-				case LEFT -> drawContext.blit(GuiPipeline.TEXTURED, GuiBuilder.GUI_ELEMENTS, x + 16 - j, y, direction.xActive + 16 - j, direction.yActive, j, 10, 256, 256);
-				case UP -> drawContext.blit(GuiPipeline.TEXTURED, GuiBuilder.GUI_ELEMENTS, x, y + 16 - j, direction.xActive, direction.yActive + 16 - j, 10, j, 256, 256);
-				case DOWN -> drawContext.blit(GuiPipeline.TEXTURED, GuiBuilder.GUI_ELEMENTS, x, y, direction.xActive, direction.yActive, 10, j, 256, 256);
-			}
+			double progress = (System.currentTimeMillis() / animationDuration) % 1.0;
+			direction.draw(drawContext, x, y, progress);
 		});
 	}
 

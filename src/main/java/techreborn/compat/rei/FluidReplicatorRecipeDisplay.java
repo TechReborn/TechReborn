@@ -112,7 +112,7 @@ public class FluidReplicatorRecipeDisplay implements Display {
 		this.location = Optional.of(entry.id().identifier());
 		this.inputs = CollectionUtils.map(recipe.ingredients(), ing -> EntryIngredients.ofItemStacks(ing.getPreviewStacks().stream().map(ItemStackTemplate::create).toList()));
 		this.fluidInstance = recipe.fluid();
-		this.outputs = fluidInstance == null ? Collections.emptyList() : Collections.singletonList(EntryIngredients.of(fluidInstance.fluid(), fluidInstance.getAmount().getRawValue()));
+		this.outputs = fluidInstance == null ? Collections.emptyList() : Collections.singletonList(EntryIngredients.of(fluidInstance.fluid(), fluidInstance.getAmount().rawValue()));
 		this.energy = recipe.power();
 		this.time = recipe.time();
 	}

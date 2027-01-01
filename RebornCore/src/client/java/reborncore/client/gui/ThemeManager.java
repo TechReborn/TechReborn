@@ -26,46 +26,31 @@ package reborncore.client.gui;
 
 import com.google.gson.*;
 import com.mojang.serialization.JsonOps;
-import net.fabricmc.fabric.api.resource.SimpleResourceReloadListener;
+import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
-import java.io.InputStreamReader;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
-public class ThemeManager implements SimpleResourceReloadListener<Theme> {
+import java.util.Objects;
+
+public class ThemeManager extends SimpleReloadListener<Theme> {
 	private static Theme theme = null;
 
 	@Override
-	public Identifier getFabricId() {
-		return Identifier.fromNamespaceAndPath("reborncore", "theme_manager");
+	protected Theme prepare(SharedState state) {
+		Resource resource = state.resourceManager().getResource(Identifier.fromNamespaceAndPath("reborncore", "theme.json"))
+			.orElseThrow(() -> new IllegalStateException("Failed to find reborn core theme.json"));
+
+		try (var reader = resource.openAsReader()) {
+			JsonElement element = JsonParser.parseReader(reader);
+			return Theme.CODEC.parse(JsonOps.INSTANCE, element).getOrThrow(JsonParseException::new);
+		} catch (Exception e) {
+			throw new IllegalStateException("Failed to parse reborn core theme.json", e);
+		}
 	}
 
 	@Override
-	public CompletableFuture<Theme> load(ResourceManager manager, Executor executor) {
-		return CompletableFuture.supplyAsync(() -> {
-			Optional<Resource> theme = manager.getResource(Identifier.fromNamespaceAndPath("reborncore", "theme.json"));
-
-			if (theme.isEmpty()) {
-				throw new IllegalStateException("Failed to find reborn core theme.json");
-			}
-
-			try (InputStreamReader reader = new InputStreamReader(theme.get().open())) {
-				JsonElement element = JsonParser.parseReader(reader);
-				return Theme.CODEC.parse(JsonOps.INSTANCE, element).getOrThrow(JsonParseException::new);
-			} catch (Exception e) {
-				throw new IllegalStateException("Failed to parse reborn core theme.json", e);
-			}
-		}, executor);
-	}
-
-	@Override
-	public CompletableFuture<Void> apply(Theme theme, ResourceManager manager, Executor executor) {
-		// Set the theme instance on the main thread.
-		return CompletableFuture.runAsync(() -> ThemeManager.theme = theme, executor);
+	protected void apply(Theme theme, SharedState state) {
+		ThemeManager.theme = theme;
 	}
 
 	public static Theme getTheme() {

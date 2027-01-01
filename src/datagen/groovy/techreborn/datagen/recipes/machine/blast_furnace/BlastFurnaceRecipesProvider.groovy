@@ -488,7 +488,7 @@ class BlastFurnaceRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.CALCIUM_CARBONATE)
 			}
-			outputs stack(TRContent.Ingots.REFINED_IRON, 3), TRContent.CELL
+			outputs stack(TRContent.Ingots.REFINED_IRON, 3), TRContent.Cells.EMPTY
 		}
 		offerBlastFurnaceRecipe {
 			power 128
@@ -498,7 +498,7 @@ class BlastFurnaceRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.CALCIUM_CARBONATE)
 			}
-			outputs stack(TRContent.Ingots.REFINED_IRON, 2), TRContent.CELL
+			outputs stack(TRContent.Ingots.REFINED_IRON, 2), TRContent.Cells.EMPTY
 			source("pyrite_ore")
 		}
 		offerBlastFurnaceRecipe {
@@ -564,7 +564,7 @@ class BlastFurnaceRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.SILICON, 2)
 			}
-			outputs TRContent.Plates.SILICON, stack(TRContent.CELL, 2)
+			outputs TRContent.Plates.SILICON, stack(TRContent.Cells.EMPTY, 2)
 		}
 		offerBlastFurnaceRecipe {
 			power 128
@@ -574,7 +574,7 @@ class BlastFurnaceRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.CARBON, 5)
 			}
-			outputs stack(Items.SOUL_SAND, 8), stack(TRContent.CELL, 5)
+			outputs stack(Items.SOUL_SAND, 8), stack(TRContent.Cells.EMPTY, 5)
 		}
 		offerBlastFurnaceRecipe {
 			power 128
@@ -595,7 +595,7 @@ class BlastFurnaceRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.CARBON, 2)
 			}
-			outputs TRContent.Ingots.STEEL, stack(TRContent.CELL, 2)
+			outputs TRContent.Ingots.STEEL, stack(TRContent.Cells.EMPTY, 2)
 			source("refined_iron_and_carbon")
 		}
 		offerBlastFurnaceRecipe {

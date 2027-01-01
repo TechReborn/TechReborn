@@ -106,6 +106,6 @@ public record FluidGeneratorRecipe(RecipeType<? extends FluidGeneratorRecipe> ty
 	}
 
 	public Holder<Fluid> fluidRegistryEntry() {
-		return getFluid().builtInRegistryHolder();
+		return fluid.defaultFluidState().typeHolder();
 	}
 }

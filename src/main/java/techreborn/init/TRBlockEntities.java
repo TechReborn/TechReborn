@@ -164,7 +164,7 @@ public class TRBlockEntities {
 	}
 
 	public static <T extends BlockEntity> BlockEntityType<T> register(String id, FabricBlockEntityTypeBuilder<T> builder) {
-		BlockEntityType<T> blockEntityType = builder.build(null);
+		BlockEntityType<T> blockEntityType = builder.build();
 		Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.parse(id), blockEntityType);
 		TRBlockEntities.TYPES.add(blockEntityType);
 		return blockEntityType;

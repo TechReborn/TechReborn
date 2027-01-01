@@ -24,6 +24,7 @@
 
 package techreborn.blockentity.generator;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.server.level.ServerLevel;
 import org.jspecify.annotations.Nullable;
 import reborncore.api.IToolDrop;
@@ -75,7 +76,6 @@ public abstract class BaseFluidGeneratorBlockEntity extends PowerAcceptorBlockEn
 		this.ticksSinceLastChange = 0;
 	}
 
-	@SuppressWarnings("deprecation")
 	@Override
 	public void tick(Level level, BlockPos pos, BlockState state, MachineBaseBlockEntity blockEntity) {
 		super.tick(level, pos, state, blockEntity);
@@ -107,13 +107,13 @@ public abstract class BaseFluidGeneratorBlockEntity extends PowerAcceptorBlockEn
 				final int euPerBucket = currentRecipe.power() * 1000;
 
 				// Make sure to calculate the fluid used per tick based on the underlying fluid unit (droplets)
-				final float fluidPerTick = (euTick / (euPerBucket / (float)FluidValue.BUCKET.getRawValue()));
+				final float fluidPerTick = euTick / (euPerBucket / (float) FluidConstants.BUCKET);
 
 				if (tryAddingEnergy(euTick)) {
 					pendingWithdraw += fluidPerTick;
 					final int currentWithdraw = (int) pendingWithdraw;
 					pendingWithdraw -= currentWithdraw;
-					tank.modifyFluid(fluidInstance -> fluidInstance.subtractAmount(FluidValue.fromRaw(currentWithdraw)));
+					tank.modifyFluid(fluidInstance -> fluidInstance.subtractAmount(new FluidValue(currentWithdraw)));
 					lastOutput = serverLevel.getGameTime();
 				}
 			}

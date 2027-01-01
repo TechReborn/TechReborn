@@ -29,7 +29,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
-import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -49,13 +48,12 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.level.material.Fluid;
+import reborncore.common.fluid.FluidValue;
 
 import java.util.stream.Stream;
 
 public record FluidContainerIngredient(Holder<Fluid> fluid, long amountMb) implements CustomIngredient {
 	public static final CustomIngredientSerializer<FluidContainerIngredient> SERIALIZER = new Serializer();
-
-	private static final long DROPLETS_PER_MB = FluidConstants.BUCKET / 1000;
 
 	public Holder<Fluid> getFluid() {
 		return fluid;
@@ -66,7 +64,7 @@ public record FluidContainerIngredient(Holder<Fluid> fluid, long amountMb) imple
 	}
 
 	private long getAmountDroplets() {
-		return amountMb * DROPLETS_PER_MB;
+		return amountMb * FluidValue.DROPLETS_PER_MILLIBUCKET;
 	}
 
 	/**
@@ -84,8 +82,9 @@ public record FluidContainerIngredient(Holder<Fluid> fluid, long amountMb) imple
 	@Override
 	public Stream<Holder<Item>> items() {
 		return BuiltInRegistries.ITEM.stream()
-			.filter(item -> canExtractFluid(ContainerItemContext.withConstant(new ItemStack(item))))
-			.map(Item::builtInRegistryHolder);
+			.map(ItemStack::new)
+			.filter(stack -> canExtractFluid(ContainerItemContext.withConstant(stack)))
+			.map(ItemStack::typeHolder);
 	}
 
 	private boolean canExtractFluid(ContainerItemContext context) {

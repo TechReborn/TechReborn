@@ -92,14 +92,6 @@ class MachineRecipeJsonFactory<R extends RebornRecipe> {
 				ingredient {
 					stack object
 				}
-			} else if (object instanceof Identifier) {
-				ingredient {
-					ident object
-				}
-			} else if (object instanceof String) {
-				ingredient {
-					ident(Identifier.parse(object))
-				}
 			} else {
 				throw new IllegalArgumentException()
 			}

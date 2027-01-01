@@ -95,7 +95,7 @@ public class ReiCommonPlugin implements REICommonPlugin {
 
 	@Override
 	public void registerItemComparators(ItemComparatorRegistry registry) {
-		registry.registerComponents(TRContent.CELL);
+		registry.registerComponents(TRContent.Cells.EMPTY.asItem());
 	}
 
 	@Override

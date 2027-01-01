@@ -114,7 +114,7 @@ class CraftingRecipeFactory {
 
 	private Ingredient ingredient(def value) {
 		if (value instanceof Fluid) {
-			return new FluidContainerIngredient(value.builtInRegistryHolder(), 1000).toVanilla()
+			return new FluidContainerIngredient(value.defaultFluidState().typeHolder(), 1000).toVanilla()
 		}
 		return provider.createIngredient(value)
 	}

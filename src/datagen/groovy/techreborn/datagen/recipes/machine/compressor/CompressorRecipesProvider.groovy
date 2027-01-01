@@ -150,7 +150,7 @@ class CompressorRecipesProvider extends TechRebornRecipesProvider {
 		offerCompressorRecipe {
 			power 10
 			time 250
-			ingredients TRContent.CELL
+			ingredients TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.COMPRESSED_AIR)
 			id "compressor/compressed_air_cell"
 		}

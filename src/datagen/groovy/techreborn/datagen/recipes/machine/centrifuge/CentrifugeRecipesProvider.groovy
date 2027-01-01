@@ -72,7 +72,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			(Items.SPIDER_EYE)          : 32,
 		].each { item, count ->
 			offerCentrifugeRecipe {
-				ingredients stack(item, count), TRContent.CELL
+				ingredients stack(item, count), TRContent.Cells.EMPTY
 				outputs cellStack(ModFluids.METHANE)
 				id("centrifuge/methan_cell_from_" + BuiltInRegistries.ITEM.getKey(item).path)
 				power 5
@@ -86,7 +86,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 
 		].each { item, count ->
 			offerCentrifugeRecipe {
-				ingredients stack(item, count), TRContent.CELL
+				ingredients stack(item, count), TRContent.Cells.EMPTY
 				outputs cellStack(ModFluids.METHANE), TRContent.Dusts.CALCITE
 				id("centrifuge/methan_cell_from_" + BuiltInRegistries.ITEM.getKey(item).path)
 				power 5
@@ -101,7 +101,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			offerCentrifugeRecipe {
 				power 5
 				time 100
-				ingredients TRContent.CELL
+				ingredients TRContent.Cells.EMPTY
 				ingredient {
 					tag(ctag, count)
 				}
@@ -114,7 +114,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 10
 			time 240
-			ingredients stack(TRContent.Dusts.ASHES, 2), TRContent.CELL
+			ingredients stack(TRContent.Dusts.ASHES, 2), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.CARBON)
 			id("centrifuge/carbon_cell_from_ashes_dust")
 		}
@@ -128,7 +128,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.BRAIN_CORAL_BLOCK, 12), TRContent.CELL
+			ingredients stack(Items.BRAIN_CORAL_BLOCK, 12), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.METHANE), stack(Items.DEAD_BRAIN_CORAL, 24), stack(Items.DEAD_BRAIN_CORAL_FAN, 12), stack(Items.DYE.pink(), 16)
 			id("centrifuge/brain_coral_block")
 		}
@@ -151,7 +151,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.BUBBLE_CORAL_BLOCK, 12), TRContent.CELL
+			ingredients stack(Items.BUBBLE_CORAL_BLOCK, 12), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.METHANE), stack(Items.DEAD_BUBBLE_CORAL, 24), stack(Items.DEAD_BUBBLE_CORAL_FAN, 12), stack(Items.DYE.purple(), 16)
 			id("centrifuge/bubble_coral_block")
 		}
@@ -161,7 +161,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.CALCIUM_CARBONATE)
 			}
-			outputs TRContent.Dusts.CALCITE, TRContent.CELL
+			outputs TRContent.Dusts.CALCITE, TRContent.Cells.EMPTY
 			id("centrifuge/calcium_carbonate_cell")
 		}
 		offerCentrifugeRecipe {
@@ -191,7 +191,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.DEUTERIUM, 4)
 			}
-			outputs cellStack(ModFluids.TRITIUM), stack(TRContent.CELL, 3)
+			outputs cellStack(ModFluids.TRITIUM), stack(TRContent.Cells.EMPTY, 3)
 			id("centrifuge/deuterium_cell")
 		}
 		offerCentrifugeRecipe {
@@ -213,7 +213,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients Items.ENCHANTED_GOLDEN_APPLE, stack(TRContent.CELL, 2)
+			ingredients Items.ENCHANTED_GOLDEN_APPLE, stack(TRContent.Cells.EMPTY, 2)
 			outputs stack(Items.GOLD_INGOT, 64), cellStack(ModFluids.METHANE, 2)
 			id("centrifuge/enchanted_golden_apple")
 		}
@@ -227,49 +227,49 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 4800
-			ingredients stack(TRContent.Dusts.ENDSTONE, 16), stack(TRContent.CELL, 2)
+			ingredients stack(TRContent.Dusts.ENDSTONE, 16), stack(TRContent.Cells.EMPTY, 2)
 			outputs cellStack(ModFluids.HELIUM3), cellStack(ModFluids.HELIUM), TRContent.SmallDusts.TUNGSTEN, stack(Items.SAND, 12)
 			id("centrifuge/endstone_dust")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.FIRE_CORAL_BLOCK, 12), TRContent.CELL
+			ingredients stack(Items.FIRE_CORAL_BLOCK, 12), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.METHANE), stack(Items.DEAD_FIRE_CORAL, 24), stack(Items.DEAD_FIRE_CORAL_FAN, 12), stack(Items.DYE.red(), 16)
 			id("centrifuge/fire_coral_block")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.GLISTERING_MELON_SLICE, 8), TRContent.CELL
+			ingredients stack(Items.GLISTERING_MELON_SLICE, 8), TRContent.Cells.EMPTY
 			outputs stack(Items.GOLD_NUGGET, 6), cellStack(ModFluids.METHANE)
 			id("centrifuge/glistering_melon_slice")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.GLOW_BERRIES, 32), TRContent.CELL
+			ingredients stack(Items.GLOW_BERRIES, 32), TRContent.Cells.EMPTY
 			outputs stack(Items.DYE.orange(), 2), cellStack(ModFluids.METHANE), stack(Items.GLOWSTONE_DUST, 2)
 			id("centrifuge/glow_berries")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 2500
-			ingredients stack(Items.GLOWSTONE_DUST, 16), stack(TRContent.CELL, 2)
+			ingredients stack(Items.GLOWSTONE_DUST, 16), stack(TRContent.Cells.EMPTY, 2)
 			outputs stack(Items.REDSTONE, 8), cellStack(ModFluids.SULFUR), cellStack(ModFluids.HELIUM)
 			id("centrifuge/glowstone_dust")
 		}
 		offerCentrifugeRecipe {
 			power 10
 			time 500
-			ingredients Items.GOLDEN_APPLE, TRContent.CELL
+			ingredients Items.GOLDEN_APPLE, TRContent.Cells.EMPTY
 			outputs stack(Items.GOLD_INGOT, 6), cellStack(ModFluids.METHANE)
 			id("centrifuge/golden_apple")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients Items.GOLDEN_CARROT, TRContent.CELL
+			ingredients Items.GOLDEN_CARROT, TRContent.Cells.EMPTY
 			outputs stack(Items.GOLD_NUGGET, 6), cellStack(ModFluids.METHANE)
 			id("centrifuge/golden_carrot")
 		}
@@ -286,13 +286,13 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.HELIUM, 16)
 			}
-			outputs cellStack(ModFluids.HELIUM3), stack(TRContent.CELL, 15)
+			outputs cellStack(ModFluids.HELIUM3), stack(TRContent.Cells.EMPTY, 15)
 			id("centrifuge/helium_cell")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.HORN_CORAL_BLOCK, 12), TRContent.CELL
+			ingredients stack(Items.HORN_CORAL_BLOCK, 12), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.METHANE), stack(Items.DEAD_HORN_CORAL, 24), stack(Items.DEAD_HORN_CORAL_FAN, 12), stack(Items.DYE.yellow(), 16)
 			id("centrifuge/horn_coral_block")
 		}
@@ -302,7 +302,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.HYDROGEN, 4)
 			}
-			outputs cellStack(ModFluids.DEUTERIUM), stack(TRContent.CELL, 3)
+			outputs cellStack(ModFluids.DEUTERIUM), stack(TRContent.Cells.EMPTY, 3)
 			id("centrifuge/hydrogen_cell")
 		}
 		offerCentrifugeRecipe {
@@ -318,7 +318,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(Fluids.LAVA, 16)
 			}
-			outputs stack(TRContent.CELL, 16), stack(Items.COPPER_INGOT, 4), TRContent.Ingots.ELECTRUM, TRContent.SmallDusts.TUNGSTEN
+			outputs stack(TRContent.Cells.EMPTY, 16), stack(Items.COPPER_INGOT, 4), TRContent.Ingots.ELECTRUM, TRContent.SmallDusts.TUNGSTEN
 			id("centrifuge/lava_cell")
 		}
 		offerCentrifugeRecipe {
@@ -352,7 +352,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 2400
-			ingredients stack(TRContent.Dusts.NETHERRACK, 16), TRContent.CELL
+			ingredients stack(TRContent.Dusts.NETHERRACK, 16), TRContent.Cells.EMPTY
 			outputs Items.REDSTONE, cellStack(ModFluids.SULFUR), TRContent.Dusts.COAL, Items.GOLD_NUGGET
 			id("centrifuge/netherrack_dust")
 		}
@@ -437,7 +437,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 2200
-			ingredients stack(Items.REDSTONE, 32), stack(TRContent.CELL, 13)
+			ingredients stack(Items.REDSTONE, 32), stack(TRContent.Cells.EMPTY, 13)
 			outputs cellStack(ModFluids.SILICON, 3), stack(TRContent.Dusts.PYRITE, 16), stack(TRContent.Dusts.RUBY, 3), cellStack(ModFluids.MERCURY, 10)
 			id("centrifuge/redstone")
 		}
@@ -451,7 +451,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 5000
-			ingredients stack(TRContent.RUBBER_LOG, 16), stack(TRContent.CELL, 5)
+			ingredients stack(TRContent.RUBBER_LOG, 16), stack(TRContent.Cells.EMPTY, 5)
 			outputs stack(TRContent.Parts.SAP, 8), cellStack(ModFluids.METHANE), cellStack(ModFluids.CARBON, 4)
 			id("centrifuge/rubber_log")
 		}
@@ -465,21 +465,21 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.SHROOMLIGHT, 8), TRContent.CELL
+			ingredients stack(Items.SHROOMLIGHT, 8), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.METHANE), stack(Items.GLOWSTONE_DUST, 4)
 			id("centrifuge/shroomlight")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 2500
-			ingredients stack(Items.SOUL_SAND, 16), TRContent.CELL
+			ingredients stack(Items.SOUL_SAND, 16), TRContent.Cells.EMPTY
 			outputs stack(Items.SAND, 10), stack(TRContent.Dusts.SALTPETER, 4), TRContent.Dusts.COAL, cellStack(ModFluids.OIL)
 			id("centrifuge/soul_sand")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 2500
-			ingredients stack(Items.SOUL_SOIL, 16), TRContent.CELL
+			ingredients stack(Items.SOUL_SOIL, 16), TRContent.Cells.EMPTY
 			outputs stack(Items.DIRT, 8), stack(TRContent.Dusts.SALTPETER, 4), TRContent.Dusts.COAL, cellStack(ModFluids.OIL)
 			id("centrifuge/soul_soil")
 		}
@@ -489,20 +489,20 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			ingredient{
 				stack cellStack(ModFluids.SULFUR)
 			}
-			outputs TRContent.Dusts.SULFUR, TRContent.CELL
+			outputs TRContent.Dusts.SULFUR, TRContent.Cells.EMPTY
 			id("centrifuge/sulfur_cell")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.SWEET_BERRIES, 32), TRContent.CELL
+			ingredients stack(Items.SWEET_BERRIES, 32), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.METHANE), stack(Items.DYE.red(), 5)
 			id("centrifuge/sweet_berries")
 		}
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.TUBE_CORAL_BLOCK, 12), TRContent.CELL
+			ingredients stack(Items.TUBE_CORAL_BLOCK, 12), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.METHANE), stack(Items.DEAD_TUBE_CORAL, 24), stack(Items.DEAD_TUBE_CORAL_FAN, 12), stack(Items.DYE.blue(), 16)
 			id("centrifuge/tube_coral_block")
 		}
@@ -525,7 +525,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 		offerCentrifugeRecipe {
 			power 5
 			time 500
-			ingredients stack(Items.WARPED_WART_BLOCK, 12), TRContent.CELL
+			ingredients stack(Items.WARPED_WART_BLOCK, 12), TRContent.Cells.EMPTY
 			outputs cellStack(ModFluids.METHANE), stack(TRContent.Dusts.ENDER_PEARL, 2)
 			id("centrifuge/warped_wart_block")
 		}
@@ -558,7 +558,7 @@ class CentrifugeRecipesProvider extends TechRebornRecipesProvider {
 			ingredient {
 				stack cellStack(ModFluids.COMPRESSED_AIR, 16)
 			}
-			outputs stack(TRContent.CELL, 16), Items.WIND_CHARGE
+			outputs stack(TRContent.Cells.EMPTY, 16), Items.WIND_CHARGE
 			id("centrifuge/wind_charge")
 		}
 	}

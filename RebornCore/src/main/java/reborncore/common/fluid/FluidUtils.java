@@ -37,7 +37,6 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -140,40 +139,12 @@ public class FluidUtils {
 
 	public static boolean isContainerEmpty(ItemStack stack) {
 		var fluidStorage = ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM);
-		if (fluidStorage == null) return false;
-
-		// Use current transaction in case this check is nested in a transfer operation.
-		try (var tx = Transaction.openNested(Transaction.getCurrentUnsafe())) {
-			for (var view : fluidStorage) {
-				if (!view.isResourceBlank() && view.getAmount() > 0) {
-					return false;
-				}
-			}
-		}
-
-		return true;
+		return fluidStorage != null && StorageUtil.findStoredResource(fluidStorage) == null;
 	}
 
 	public static boolean containsMatchingFluid(ItemStack stack, Predicate<Fluid> predicate) {
 		var fluidStorage = ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM);
-		if (fluidStorage == null) return false;
-
-		// Use current transaction in case this check is nested in a transfer operation.
-		try (var tx = Transaction.openNested(Transaction.getCurrentUnsafe())) {
-			for (var view : fluidStorage) {
-				if (!view.isResourceBlank() && view.getAmount() > 0 && predicate.test(view.getResource().getFluid())) {
-					return true;
-				}
-			}
-		}
-
-		return false;
-	}
-
-	@Deprecated
-	public static boolean interactWithFluidHandler(Player playerIn, Tank tank) {
-		// TODO
-		return false;
+		return StorageUtil.findStoredResource(fluidStorage, variant -> predicate.test(variant.getFluid())) != null;
 	}
 
 	public static String getFluidName(FluidInstance fluidInstance) {

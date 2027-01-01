@@ -33,8 +33,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
@@ -74,13 +74,13 @@ public class RebornCoreClient implements ClientModInitializer {
 			}
 		});
 
-		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES)
-			.registerReloadListener(new ThemeManager());
+		ResourceLoader.get(PackType.CLIENT_RESOURCES)
+			.registerReloadListener(Identifier.fromNamespaceAndPath("reborncore", "theme_manager"), new ThemeManager());
 
-		ResourceManagerHelper.registerBuiltinResourcePack(
+		ResourceLoader.registerBuiltinPack(
 			Identifier.fromNamespaceAndPath("reborncore", "reborncore_darkmode"),
 			FabricLoader.getInstance().getModContainer("reborncore").get(),
-			ResourcePackActivationType.NORMAL
+			PackActivationType.NORMAL
 		);
 	}
 }

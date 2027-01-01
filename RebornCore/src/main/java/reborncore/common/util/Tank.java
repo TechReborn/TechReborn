@@ -137,7 +137,7 @@ public class Tank extends SnapshotParticipant<FluidInstance> implements Syncable
 					modifyFluid(fluidInstance -> fluidInstance.withAmount(FluidValue.EMPTY));
 				}
 
-				modifyFluid(fluidInstance -> fluidInstance.withFluid(insertedVariant.getFluid()).addAmount(FluidValue.fromRaw(insertedAmount)));
+				modifyFluid(fluidInstance -> fluidInstance.withFluid(insertedVariant.getFluid()).addAmount(new FluidValue(insertedAmount)));
 			}
 
 			return insertedAmount;
@@ -157,7 +157,7 @@ public class Tank extends SnapshotParticipant<FluidInstance> implements Syncable
 			if (extractedAmount > 0) {
 				updateSnapshots(transaction);
 
-				modifyFluid(fluidInstance -> fluidInstance.subtractAmount(FluidValue.fromRaw(extractedAmount)));
+				modifyFluid(fluidInstance -> fluidInstance.subtractAmount(new FluidValue(extractedAmount)));
 			}
 
 			return extractedAmount;
@@ -177,15 +177,13 @@ public class Tank extends SnapshotParticipant<FluidInstance> implements Syncable
 	}
 
 	@Override
-	@SuppressWarnings({"deprecation"})
 	public long getAmount() {
-		return fluidInstance.getAmount().getRawValue();
+		return fluidInstance.getAmount().rawValue();
 	}
 
 	@Override
-	@SuppressWarnings({"deprecation"})
 	public long getCapacity() {
-		return getFluidValueCapacity().getRawValue();
+		return getFluidValueCapacity().rawValue();
 	}
 
 	@Override

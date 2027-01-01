@@ -43,10 +43,10 @@ class TRFluidTagProvider extends FabricTagsProvider.FluidTagsProvider {
 			def fluid = entry.getFluid()
 			def behavior = fluid.getFluidSettings().getBehavior()
 			if (behavior.isLiquid()) {
-				builder(FluidTags.ENTITY_FLOATABLE).add(fluid.builtInRegistryHolder().key())
+				builder(FluidTags.ENTITY_FLOATABLE).add(fluid.getFluidKey())
 			}
 			if (behavior.isSwimmable()) {
-				builder(FluidTags.SWIMMABLE).add(fluid.builtInRegistryHolder().key())
+				builder(FluidTags.SWIMMABLE).add(fluid.getFluidKey())
 			}
 		}
 	}

@@ -24,12 +24,9 @@
 
 package techreborn.client.render;
 
-import com.google.common.base.Charsets;
 import techreborn.TechReborn;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.cuboid.CuboidModel;
@@ -43,9 +40,8 @@ public class ModelHelper {
 	public static final ItemTransforms HANDHELD_ITEM_TRANSFORMS = loadTransformFromJson(Identifier.parse("minecraft:models/item/handheld"));
 
 	public static ItemTransforms loadTransformFromJson(Identifier location) {
-		try {
-
-			return CuboidModel.fromStream(getReaderForResource(location)).transforms();
+		try (Reader reader = getReaderForResource(location)) {
+			return CuboidModel.fromStream(reader).transforms();
 		} catch (IOException exception) {
 			TechReborn.LOGGER.warn("Can't load resource " + location);
 			exception.printStackTrace();
@@ -56,7 +52,7 @@ public class ModelHelper {
 	public static Reader getReaderForResource(Identifier location) throws IOException {
 		Identifier file = Identifier.fromNamespaceAndPath(location.getNamespace(), location.getPath() + ".json");
 		Resource resource = Minecraft.getInstance().getResourceManager().getResource(file).orElseThrow();
-		return new BufferedReader(new InputStreamReader(resource.open(), Charsets.UTF_8));
+		return resource.openAsReader();
 	}
 
 }

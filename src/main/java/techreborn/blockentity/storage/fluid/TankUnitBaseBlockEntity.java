@@ -80,7 +80,7 @@ public class TankUnitBaseBlockEntity extends MachineBaseBlockEntity implements I
 
 	private void configureEntity(TRContent.TankUnit type) {
 		this.type = type;
-		this.tank = new Tank("TankStorage", serverMaxCapacity == -1 ? type.capacity : FluidValue.fromRaw(serverMaxCapacity));
+		this.tank = new Tank("TankStorage", serverMaxCapacity == -1 ? type.capacity : new FluidValue(serverMaxCapacity));
 	}
 
 	protected boolean canDrainTransfer(){
@@ -213,12 +213,12 @@ public class TankUnitBaseBlockEntity extends MachineBaseBlockEntity implements I
 
 	// Sync between server/client if configs are mis-matched.
 	public long getMaxCapacity() {
-		return this.tank.getFluidValueCapacity().getRawValue();
+		return this.tank.getCapacity();
 	}
 
 	public void setMaxCapacity(long maxCapacity) {
 		FluidInstance instance = tank.getFluidInstance();
-		this.tank = new Tank("TankStorage", FluidValue.fromRaw(maxCapacity));
+		this.tank = new Tank("TankStorage", new FluidValue(maxCapacity));
 		this.tank.setFluidInstance(instance);
 		this.serverMaxCapacity = maxCapacity;
 	}

@@ -37,7 +37,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.apache.commons.lang3.Range;
 import reborncore.RebornCore;
-import reborncore.api.blockentity.IUpgrade;
 import reborncore.api.blockentity.IUpgradeable;
 import reborncore.api.recipe.IRecipeCrafterProvider;
 import reborncore.common.blockentity.MachineBaseBlockEntity;
@@ -124,13 +123,6 @@ public class BlockEntityScreenHandlerBuilder {
 		this.parent.slots.add(new FilteredSlot(this.inventory, index, x, y).setFilter(
 			(stack) -> stack.has(DataComponents.COOKING_FUEL)
 		));
-		return this;
-	}
-
-	@Deprecated
-	public BlockEntityScreenHandlerBuilder upgradeSlot(final int index, final int x, final int y) {
-		this.parent.slots.add(new FilteredSlot(this.inventory, index, x, y)
-				.setFilter(stack -> stack.getItem() instanceof IUpgrade));
 		return this;
 	}
 
