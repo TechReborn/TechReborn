@@ -28,7 +28,7 @@ jobs:
           workflow_id: release.yml
       - uses: ./.github/actions/setup-maven-central-mirror
       - run: ./gradlew runDatagen --stacktrace
-      - run: ./gradlew build publish publishMods --stacktrace -x test
+      - run: ./gradlew build publishMods --stacktrace -x test
         env:
           RELEASE_CHANNEL: ${{ github.event.inputs.channel }}
           MAVEN_URL: ${{ secrets.MAVEN_URL }}
