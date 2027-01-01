@@ -32,6 +32,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import reborncore.client.gui.config.RedstoneConfigGui;
 import reborncore.common.blockentity.RedstoneConfiguration;
 import reborncore.common.blockentity.SlotConfiguration;
 import reborncore.common.screen.slot.BaseSlot;
@@ -119,6 +120,7 @@ final class RealGuiInteractionTests {
 		placePoweredFurnace(test);
 		test.openUi(MACHINE_POS, ElectricFurnaceBlockEntity.class);
 		test.clickGui(-14, 118);
+		test.assertGui(gui -> gui.getSelectedTab() instanceof RedstoneConfigGui, "Furnace redstone tab did not open");
 		test.clickGui(125, 105);
 		test.screenshotUi("real-gui-redstone-item-input-disabled");
 		test.closeUi();

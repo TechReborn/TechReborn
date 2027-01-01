@@ -131,6 +131,7 @@ public class GuiBase<T extends AbstractContainerMenu> extends AbstractContainerS
 	@Override
 	public void init() {
 		super.init();
+		upgrades = tryAddUpgrades() && be instanceof IUpgradeable upgradeable && upgradeable.canBeUpgraded();
 		if (getMachine().hasMultiblock()) {
 			addRenderableWidget(createHologramButton());
 		}
@@ -149,11 +150,8 @@ public class GuiBase<T extends AbstractContainerMenu> extends AbstractContainerS
 		if (drawPlayerSlots) {
 			builder.drawPlayerSlots(drawContext, this, leftPos + imageWidth / 2, topPos + 93, true);
 		}
-		if (tryAddUpgrades() && be instanceof IUpgradeable upgradeable) {
-			if (upgradeable.canBeUpgraded()) {
-				builder.drawUpgrades(drawContext, this, leftPos - 24, topPos + 6);
-				upgrades = true;
-			}
+		if (upgrades) {
+			builder.drawUpgrades(drawContext, this, leftPos - 24, topPos + 6);
 		}
 		int offset = upgrades ? 86 : 6;
 		for (GuiTab slot : tabs) {
