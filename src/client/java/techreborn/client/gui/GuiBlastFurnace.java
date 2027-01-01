@@ -27,7 +27,6 @@ package techreborn.client.gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;
 import reborncore.client.gui.GuiBase;
-import reborncore.client.gui.widget.GuiButtonExtended;
 import reborncore.client.gui.GuiBuilder;
 import reborncore.common.screen.BuiltScreenHandler;
 import techreborn.blockentity.machine.multiblock.IndustrialBlastFurnaceBlockEntity;
@@ -35,7 +34,6 @@ import techreborn.blockentity.machine.multiblock.IndustrialBlastFurnaceBlockEnti
 public class GuiBlastFurnace extends GuiBase<BuiltScreenHandler> {
 
 	private final IndustrialBlastFurnaceBlockEntity blockEntity;
-	boolean hasMultiBlock;
 
 	public GuiBlastFurnace(int syncID, final Player player, final IndustrialBlastFurnaceBlockEntity blockEntity) {
 		super(player, blockEntity, blockEntity.createScreenHandler(syncID, player));
@@ -43,17 +41,8 @@ public class GuiBlastFurnace extends GuiBase<BuiltScreenHandler> {
 	}
 
 	@Override
-	public void init() {
-		super.init();
-		this.hasMultiBlock = this.blockEntity.getCachedHeat() != 0;
-	}
-
-	@Override
 	public void extractBackground(GuiGraphicsExtractor drawContext) {
-		int mouseX = drawContext.mouseX();
-		int mouseY = drawContext.mouseY();
 		super.extractBackground(drawContext);
-		this.hasMultiBlock = this.blockEntity.getCachedHeat() != 0;
 
 		final GuiBase.Layer layer = Layer.BACKGROUND;
 
@@ -62,10 +51,6 @@ public class GuiBlastFurnace extends GuiBase<BuiltScreenHandler> {
 		drawSlot(drawContext, 50, 27, layer);
 		drawSlot(drawContext, 50, 47, layer);
 		drawOutputSlotBar(drawContext, 92, 36, 2, layer);
-
-		if (hasMultiBlock) {
-			builder.drawHologramButton(drawContext, this, 6, 4, mouseX, mouseY, layer);
-		}
 	}
 
 	@Override
@@ -73,23 +58,14 @@ public class GuiBlastFurnace extends GuiBase<BuiltScreenHandler> {
 		int mouseX = drawContext.mouseX();
 		int mouseY = drawContext.mouseY();
 		super.extractLabels(drawContext);
-		this.hasMultiBlock = blockEntity.getCachedHeat() != 0;
 		final GuiBase.Layer layer = GuiBase.Layer.FOREGROUND;
 
 		builder.drawProgressBar(drawContext, this, blockEntity.getProgressScaled(100), 100, 71, 40, mouseX, mouseY, GuiBuilder.ProgressDirection.RIGHT, layer);
 
 		builder.drawBigHeatBar(drawContext, this, 31, 71, blockEntity.getCachedHeat(), 3230, layer);
-		if (hasMultiBlock) {
-			addHologramButton(4, 4, 212, layer).clickHandler(this::onClick);
-		} else {
+		if (blockEntity.getCachedHeat() == 0) {
 			builder.drawMultiblockMissingBar(drawContext, this, layer);
-			addHologramButton(76, 56, 212, layer).clickHandler(this::onClick);
-			builder.drawHologramButton(drawContext, this, 76, 56, mouseX, mouseY, layer);
 		}
 		builder.drawMultiEnergyBar(drawContext, this, 9, 19, (int) blockEntity.getEnergy(), (int) blockEntity.getMaxStoredPower(), mouseX, mouseY, 0, layer);
-	}
-
-	public void onClick(GuiButtonExtended button, Double x, Double y) {
-		blockEntity.renderMultiblock ^= !hideGuiElements();
 	}
 }

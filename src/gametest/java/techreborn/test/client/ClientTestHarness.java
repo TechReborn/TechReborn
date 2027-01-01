@@ -331,6 +331,12 @@ final class ClientTestHarness {
 		context.waitTicks(2);
 	}
 
+	void assertGui(Predicate<GuiBase<?>> condition, String failureMessage) {
+		if (!context.computeOnClient(client -> client.gui.screen() instanceof GuiBase<?> gui && condition.test(gui))) {
+			throw new AssertionError(failureMessage);
+		}
+	}
+
 	void screenshotUi(String name) {
 		context.waitTicks(2);
 		takeScreenshot(name);

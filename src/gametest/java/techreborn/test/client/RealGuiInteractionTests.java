@@ -37,6 +37,9 @@ import reborncore.common.blockentity.SlotConfiguration;
 import reborncore.common.screen.slot.BaseSlot;
 import reborncore.common.screen.slot.SlotOutput;
 import reborncore.common.screen.slot.UpgradeSlot;
+import techreborn.blockentity.generator.nuclear.NuclearReactorBlockEntity;
+import techreborn.blockentity.machine.iron.IronFurnaceBlockEntity;
+import techreborn.blockentity.machine.multiblock.IndustrialBlastFurnaceBlockEntity;
 import techreborn.blockentity.machine.tier1.ElectricFurnaceBlockEntity;
 import techreborn.init.TRContent;
 
@@ -50,6 +53,9 @@ final class RealGuiInteractionTests {
 		testGuiInventoryAndUpgradeTransactions(test);
 		testBundleInsertion(test);
 		testGuiRedstoneProcessingControl(test);
+		testIronFurnaceExperience(test);
+		testHologramButton(test);
+		testReactorHologramWithCarriedItem(test);
 	}
 
 	private static void testGuiInventoryAndUpgradeTransactions(ClientTestHarness test) {
@@ -147,6 +153,41 @@ final class RealGuiInteractionTests {
 				&& (furnace.inventory.getItem(0).is(Items.RAW_IRON) || furnace.inventory.getItem(1).is(Items.IRON_INGOT));
 		}, 40, "Redstone-enabled configured item input did not transfer");
 		test.openUi(MACHINE_POS, ElectricFurnaceBlockEntity.class, "real-gui-redstone-item-input-enabled");
+	}
+
+	private static void testIronFurnaceExperience(ClientTestHarness test) {
+		test.setBlock(MACHINE_POS, TRContent.Machine.IRON_FURNACE.block);
+		test.onServer(server -> ClientTestHarness.requireBlockEntity(server, MACHINE_POS, IronFurnaceBlockEntity.class).setExperience(5));
+		test.openUi(MACHINE_POS, IronFurnaceBlockEntity.class);
+		test.clickGui(124, 64);
+		test.assertServer(server -> ClientTestHarness.requireBlockEntity(server, MACHINE_POS, IronFurnaceBlockEntity.class).getExperience() == 0,
+			"Clicking between furnace slots did not collect experience");
+		test.closeUi();
+	}
+
+	private static void testHologramButton(ClientTestHarness test) {
+		test.setBlock(MACHINE_POS, TRContent.Machine.INDUSTRIAL_BLAST_FURNACE.block);
+		test.openUi(MACHINE_POS, IndustrialBlastFurnaceBlockEntity.class);
+		test.clickGui(16, 13);
+		test.assertGui(gui -> gui.getMachine().renderMultiblock, "Hologram button did not enable the hologram");
+		test.screenshotUi("real-gui-hologram-enabled");
+
+		test.clickGui(-14, 118);
+		test.clickGui(16, 13);
+		test.assertGui(gui -> gui.isTabOpen() && gui.getMachine().renderMultiblock, "Hidden hologram button responded to a click");
+		test.closeUi();
+	}
+
+	private static void testReactorHologramWithCarriedItem(ClientTestHarness test) {
+		test.setBlock(MACHINE_POS, TRContent.Machine.NUCLEAR_REACTOR.block);
+		test.openUi(MACHINE_POS, NuclearReactorBlockEntity.class);
+		test.setHotbarItem(new ItemStack(Items.IRON_INGOT));
+		test.clickPlayerSlot(0);
+		test.clickGui(-11, 16);
+		test.assertGui(gui -> gui.getMachine().renderMultiblock, "Reactor hologram did not turn on");
+		test.assertGui(gui -> gui.getMenu().getCarried().is(Items.IRON_INGOT), "Reactor hologram button dropped the carried item");
+		test.clickPlayerSlot(0);
+		test.closeUi();
 	}
 
 	private static void placePoweredFurnace(ClientTestHarness test) {

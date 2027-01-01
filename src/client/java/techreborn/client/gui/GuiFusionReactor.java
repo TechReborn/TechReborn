@@ -32,7 +32,6 @@ import net.minecraft.world.entity.player.Player;
 import org.apache.commons.lang3.tuple.Pair;
 import reborncore.client.gui.GuiBase;
 import reborncore.client.gui.GuiBuilder;
-import reborncore.client.gui.widget.GuiButtonExtended;
 import reborncore.client.gui.widget.GuiButtonUpDown;
 import reborncore.client.gui.widget.GuiButtonUpDown.UpDownButtonType;
 import reborncore.common.powerSystem.PowerSystem;
@@ -64,19 +63,12 @@ public class GuiFusionReactor extends GuiBase<BuiltScreenHandler> {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor drawContext) {
-		int mouseX = drawContext.mouseX();
-		int mouseY = drawContext.mouseY();
 		super.extractBackground(drawContext);
 		final GuiBase.Layer layer = GuiBase.Layer.BACKGROUND;
 
 		drawSlot(drawContext, 34, 47, layer);
 		drawSlot(drawContext, 126, 47, layer);
 		drawOutputSlot(drawContext, 80, 47, layer);
-
-		if (blockEntity.isShapeValid()) {
-			builder.drawHologramButton(drawContext, this, 6, 4, mouseX, mouseY, layer);
-		}
-
 	}
 
 	@Override
@@ -89,15 +81,12 @@ public class GuiFusionReactor extends GuiBase<BuiltScreenHandler> {
 		builder.drawProgressBar(drawContext, this, blockEntity.getProgressScaled(100), 100, 55, 51, mouseX, mouseY, GuiBuilder.ProgressDirection.RIGHT, layer);
 		builder.drawProgressBar(drawContext, this, blockEntity.getProgressScaled(100), 100, 105, 51, mouseX, mouseY, GuiBuilder.ProgressDirection.LEFT, layer);
 		if (blockEntity.isShapeValid()) {
-			addHologramButton(6, 4, 212, layer).clickHandler(this::hologramToggle);
 			drawCentredText(drawContext, blockEntity.getStateText(), 20, Color.BLUE.darker().getColor(), layer);
 			if (blockEntity.state == 2) {
 				drawCentredText(drawContext, Component.literal(PowerSystem.getLocalizedPower(blockEntity.getPowerChange())).append("/t"), 30, Color.GREEN.darker().getColor(), layer);
 			}
 		} else {
 			builder.drawMultiblockMissingBar(drawContext, this, layer);
-			addHologramButton(76, 56, 212, layer).clickHandler(this::hologramToggle);
-			builder.drawHologramButton(drawContext, this, 76, 56, mouseX, mouseY, layer);
 
 			Optional<Pair<Integer, Integer>> stackSize = getCoilStackCount();
 			if (stackSize.isPresent()) {
@@ -119,10 +108,6 @@ public class GuiFusionReactor extends GuiBase<BuiltScreenHandler> {
 		drawContext.text(this.font, Component.literal(String.valueOf(blockEntity.getPowerMultiplier())).append("x"), 10, 81, 0xFFFFFFFF, true);
 
 		builder.drawMultiEnergyBar(drawContext, this, 9, 19, this.blockEntity.getEnergy(), this.blockEntity.getMaxStoredPower(), mouseX, mouseY, 0, layer);
-	}
-
-	public void hologramToggle(GuiButtonExtended button, double x, double y) {
-		blockEntity.renderMultiblock ^= !hideGuiElements();
 	}
 
 	private void sendSizeChange(int sizeDelta) {

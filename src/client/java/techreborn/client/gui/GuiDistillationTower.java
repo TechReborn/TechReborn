@@ -27,7 +27,6 @@ package techreborn.client.gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;
 import reborncore.client.gui.GuiBase;
-import reborncore.client.gui.widget.GuiButtonExtended;
 import reborncore.client.gui.GuiBuilder;
 import reborncore.common.screen.BuiltScreenHandler;
 import techreborn.blockentity.machine.multiblock.DistillationTowerBlockEntity;
@@ -62,18 +61,9 @@ public class GuiDistillationTower extends GuiBase<BuiltScreenHandler> {
 		final GuiBase.Layer layer = Layer.FOREGROUND;
 
 		builder.drawProgressBar(drawContext, this, blockEntity.getProgressScaled(100), 100, 55, 40, mouseX, mouseY, GuiBuilder.ProgressDirection.RIGHT, layer);
-		if (blockEntity.isShapeValid()) {
-			addHologramButton(6, 4, 212, layer).clickHandler(this::onClick);
-			builder.drawHologramButton(drawContext, this, 6, 4, mouseX, mouseY, layer);
-		} else {
+		if (!blockEntity.isShapeValid()) {
 			builder.drawMultiblockMissingBar(drawContext, this, layer);
-			addHologramButton(76, 56, 212, layer).clickHandler(this::onClick);
-			builder.drawHologramButton(drawContext, this, 76, 56, mouseX, mouseY, layer);
 		}
 		builder.drawMultiEnergyBar(drawContext, this, 9, 19, (int) blockEntity.getEnergy(), (int) blockEntity.getMaxStoredPower(), mouseX, mouseY, 0, layer);
-	}
-
-	public void onClick(GuiButtonExtended button, Double x, Double y) {
-		blockEntity.renderMultiblock ^= !hideGuiElements();
 	}
 }

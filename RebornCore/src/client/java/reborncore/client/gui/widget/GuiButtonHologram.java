@@ -26,15 +26,33 @@ package reborncore.client.gui.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import reborncore.client.gui.GuiBase;
+import reborncore.client.gui.GuiSprites;
 
-public class GuiButtonHologram extends GuiButtonExtended {
-	public GuiButtonHologram(int x, int y, Button.OnPress pressAction) {
-		super(x, y, 20, 12, Component.empty(), pressAction);
+public class GuiButtonHologram extends Button {
+	private final GuiBase<?> gui;
+
+	public GuiButtonHologram(GuiBase<?> gui, int x, int y) {
+		super(gui.getGuiLeft() + x, gui.getGuiTop() + y, 20, 12,
+			Component.translatable("reborncore.gui.tooltip.hologram"),
+			button -> {
+				var machine = gui.getMachine();
+				machine.renderMultiblock = !machine.renderMultiblock;
+			}, DEFAULT_NARRATION);
+		this.gui = gui;
+		setTooltip(Tooltip.create(getMessage()));
+	}
+
+	@Override
+	public boolean isVisible() {
+		return super.isVisible() && !gui.isTabOpen();
 	}
 
 	@Override
 	public void extractContents(GuiGraphicsExtractor graphics) {
-
+		var sprite = gui.getMachine().renderMultiblock ? GuiSprites.BUTTON_HOLOGRAM_ENABLED : GuiSprites.BUTTON_HOLOGRAM_DISABLED;
+		GuiSprites.drawSpriteStretched(graphics, sprite, getX(), getY(), getWidth(), getHeight());
 	}
 }

@@ -25,7 +25,7 @@
 package techreborn.client.gui;
 
 import reborncore.client.gui.GuiBase;
-import reborncore.client.gui.widget.GuiButtonExtended;
+import reborncore.client.gui.widget.GuiButtonHologram;
 import reborncore.common.screen.BuiltScreenHandler;
 import techreborn.blockentity.machine.tier1.GreenhouseControllerBlockEntity;
 
@@ -46,6 +46,11 @@ public class GuiGreenhouseController extends GuiBase<BuiltScreenHandler> {
 	public GuiGreenhouseController(int syncID, final Player player, final GreenhouseControllerBlockEntity blockEntity) {
 		super(player, blockEntity, blockEntity.createScreenHandler(syncID, player));
 		this.blockEntity = blockEntity;
+	}
+
+	@Override
+	protected GuiButtonHologram createHologramButton() {
+		return new GuiButtonHologram(this, 90, 24);
 	}
 
 	@Override
@@ -86,13 +91,6 @@ public class GuiGreenhouseController extends GuiBase<BuiltScreenHandler> {
 		super.extractLabels(drawContext);
 		final GuiBase.Layer layer = GuiBase.Layer.FOREGROUND;
 
-		addHologramButton(90, 24, 212, layer).clickHandler(this::onClick);
-		builder.drawHologramButton(drawContext, this, 90, 24, mouseX, mouseY, layer);
-
 		builder.drawMultiEnergyBar(drawContext, this, 9, 19, (int) blockEntity.getEnergy(), (int) blockEntity.getMaxStoredPower(), mouseX, mouseY, 0, layer);
-	}
-
-	public void onClick(GuiButtonExtended button, Double x, Double y) {
-		blockEntity.renderMultiblock ^= !hideGuiElements();
 	}
 }

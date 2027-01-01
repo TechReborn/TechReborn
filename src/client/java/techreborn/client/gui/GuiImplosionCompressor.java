@@ -27,7 +27,6 @@ package techreborn.client.gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;
 import reborncore.client.gui.GuiBase;
-import reborncore.client.gui.widget.GuiButtonExtended;
 import reborncore.client.gui.GuiBuilder;
 import reborncore.common.screen.BuiltScreenHandler;
 import techreborn.blockentity.machine.multiblock.ImplosionCompressorBlockEntity;
@@ -43,8 +42,6 @@ public class GuiImplosionCompressor extends GuiBase<BuiltScreenHandler> {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor drawContext) {
-		int mouseX = drawContext.mouseX();
-		int mouseY = drawContext.mouseY();
 		super.extractBackground(drawContext);
 		final GuiBase.Layer layer = Layer.BACKGROUND;
 
@@ -54,10 +51,6 @@ public class GuiImplosionCompressor extends GuiBase<BuiltScreenHandler> {
 		drawSlot(drawContext, 50, 47, layer);
 		drawSlot(drawContext, 92, 36, layer);
 		drawSlot(drawContext, 110, 36, layer);
-
-		if (blockEntity.isShapeValid()) {
-			builder.drawHologramButton(drawContext, this, 6, 4, mouseX, mouseY, layer);
-		}
 	}
 
 	@Override
@@ -68,17 +61,9 @@ public class GuiImplosionCompressor extends GuiBase<BuiltScreenHandler> {
 		final GuiBase.Layer layer = Layer.FOREGROUND;
 
 		builder.drawProgressBar(drawContext, this, blockEntity.getProgressScaled(100), 100, 71, 40, mouseX, mouseY, GuiBuilder.ProgressDirection.RIGHT, layer);
-		if (blockEntity.isShapeValid()) {
-			addHologramButton(6, 4, 212, layer).clickHandler(this::onClick);
-		} else {
+		if (!blockEntity.isShapeValid()) {
 			builder.drawMultiblockMissingBar(drawContext, this, layer);
-			addHologramButton(76, 56, 212, layer).clickHandler(this::onClick);
-			builder.drawHologramButton(drawContext, this, 76, 56, mouseX, mouseY, layer);
 		}
 		builder.drawMultiEnergyBar(drawContext, this, 9, 19, (int) blockEntity.getEnergy(), (int) blockEntity.getMaxStoredPower(), mouseX, mouseY, 0, layer);
-	}
-
-	public void onClick(GuiButtonExtended button, Double mouseX, Double mouseY) {
-		blockEntity.renderMultiblock ^= !hideGuiElements();
 	}
 }

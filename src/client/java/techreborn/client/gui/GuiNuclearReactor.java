@@ -31,7 +31,7 @@ import net.minecraft.world.entity.player.Player;
 
 import reborncore.client.gui.GuiBase;
 import reborncore.client.gui.config.GuiTab;
-import reborncore.client.gui.widget.GuiButtonExtended;
+import reborncore.client.gui.widget.GuiButtonHologram;
 import reborncore.common.screen.BuiltScreenHandler;
 import techreborn.blockentity.generator.nuclear.NuclearReactorBlockEntity;
 
@@ -59,6 +59,11 @@ public class GuiNuclearReactor extends GuiBase<BuiltScreenHandler> {
 	public GuiNuclearReactor(int syncID, Player player, NuclearReactorBlockEntity blockEntity) {
 		super(player, blockEntity, blockEntity.createScreenHandler(syncID, player), 176, 228);
 		this.blockEntity = blockEntity;
+	}
+
+	@Override
+	protected GuiButtonHologram createHologramButton() {
+		return new GuiButtonHologram(this, -21, 10);
 	}
 
 	@Override
@@ -142,19 +147,11 @@ public class GuiNuclearReactor extends GuiBase<BuiltScreenHandler> {
 		int hullHeat = blockEntity.getHeat();
 		int maxHullHeat = blockEntity.getMaxHeat();
 
-		// Draw hologram button at the top right
-		addHologramButton(-21, 10, 212, layer).clickHandler(this::onHologramButtonClick);
-		builder.drawHologramButton(drawContext, this, -21, 10, mouseX, mouseY, layer);
-
 		// Draw heat bar in the center
 		builder.drawBigHeatBar(drawContext, this, 31, 126, hullHeat, maxHullHeat, layer);
 
 		// Draw energy bar on the left side
 		builder.drawMultiEnergyBar(drawContext, this, -18, 24, (int) blockEntity.getEnergy(), (int) blockEntity.getMaxStoredPower(), mouseX, mouseY, 0, layer);
-	}
-
-	private void onHologramButtonClick(GuiButtonExtended button, Double x, Double y) {
-		blockEntity.renderMultiblock ^= !hideGuiElements();
 	}
 
 	@Override

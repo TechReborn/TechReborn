@@ -42,6 +42,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -129,6 +131,10 @@ public class GuiBase<T extends AbstractContainerMenu> extends AbstractContainerS
 	@Override
 	public void init() {
 		super.init();
+		if (getMachine().hasMultiblock()) {
+			addRenderableWidget(createHologramButton());
+		}
+
 		for (GuiTab tab : getTabs()) {
 			tab.open();
 		}
@@ -238,11 +244,26 @@ public class GuiBase<T extends AbstractContainerMenu> extends AbstractContainerS
 		drawContext.text(Minecraft.getInstance().font, text, x + factorX, y + factorY, colour, false);
 	}
 
-	public GuiButtonHologram addHologramButton(int x, int y, int id, Layer layer) {
-		GuiButtonHologram buttonHologram = new GuiButtonHologram(x + this.leftPos, y + this.topPos, var1 -> {
-		});
-		addWidget(buttonHologram);
-		return buttonHologram;
+	protected GuiButtonHologram createHologramButton() {
+		return new GuiButtonHologram(this, 6, 4);
+	}
+
+	@Override
+	public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
+		for (GuiEventListener child : children()) {
+			if (!child.isMouseOver(mouseX, mouseY)) {
+				continue;
+			}
+
+			// Slot groups also cover the gaps between slots where machines place buttons.
+			if (child instanceof SlotGroup group && group.getChildAt(mouseX, mouseY).isEmpty()) {
+				continue;
+			}
+
+			return Optional.of(child);
+		}
+
+		return Optional.empty();
 	}
 
 	@Override
@@ -382,8 +403,7 @@ public class GuiBase<T extends AbstractContainerMenu> extends AbstractContainerS
 
 	@Override
 	protected boolean hasClickedOutside(double mouseX, double mouseY) {
-		// Upgrades are normally outside the bounds, so let's pretend we are within the bounds if there is a slot here.
-		return getHoveredSlot() == null && super.hasClickedOutside(mouseX, mouseY);
+		return super.hasClickedOutside(mouseX, mouseY) && getChildAt(mouseX, mouseY).isEmpty();
 	}
 
 	public List<GuiTab> getTabs() {

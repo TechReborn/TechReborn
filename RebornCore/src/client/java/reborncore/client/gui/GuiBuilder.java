@@ -135,35 +135,6 @@ public class GuiBuilder {
 	}
 
 	/**
-	 * Draws hologram toggle button
-	 *
-	 * @param gui    {@link GuiBase} The GUI to draw on
-	 * @param x      {@code int} Top left corner where to place button
-	 * @param y      {@code int} Top left corner where to place button
-	 * @param mouseX {@code int} Mouse cursor position to check for tooltip
-	 * @param mouseY {@code int} Mouse cursor position to check for tooltip
-	 * @param layer  {@link GuiBase.Layer} The layer to draw on
-	 */
-	public void drawHologramButton(GuiGraphicsExtractor drawContext, RenderTarget gui, int x, int y, int mouseX, int mouseY, GuiBase.Layer layer) {
-		if (gui instanceof GuiBase<?> guiBase && guiBase.isTabOpen()) return;
-		boolean hasTooltip = gui.isPointInRect(x, y, 20, 12, mouseX, mouseY);
-		if (layer == GuiBase.Layer.BACKGROUND) {
-			x += gui.getGuiLeft();
-			y += gui.getGuiTop();
-		}
-		if (gui instanceof GuiBase<?> guiBase && guiBase.getMachine().renderMultiblock) {
-			drawSpriteStretched(drawContext, GuiSprites.BUTTON_HOLOGRAM_ENABLED, x, y, 20, 12);
-		} else {
-			drawSpriteStretched(drawContext, GuiSprites.BUTTON_HOLOGRAM_DISABLED, x, y, 20, 12);
-		}
-		if (hasTooltip) {
-			List<Component> list = new ArrayList<>();
-			list.add(Component.translatable("reborncore.gui.tooltip.hologram"));
-			drawContext.setComponentTooltipForNextFrame(gui.getFont(), list, mouseX, mouseY);
-		}
-	}
-
-	/**
 	 * Draws big horizontal bar for heat value
 	 *
 	 * @param gui   {@link GuiBase} The GUI to draw on

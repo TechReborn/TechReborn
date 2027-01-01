@@ -27,7 +27,6 @@ package techreborn.client.gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;
 import reborncore.client.gui.GuiBase;
-import reborncore.client.gui.widget.GuiButtonExtended;
 import reborncore.client.gui.GuiBuilder;
 import reborncore.common.screen.BuiltScreenHandler;
 import techreborn.blockentity.machine.multiblock.IndustrialGrinderBlockEntity;
@@ -43,8 +42,6 @@ public class GuiIndustrialGrinder extends GuiBase<BuiltScreenHandler> {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor drawContext) {
-		int mouseX = drawContext.mouseX();
-		int mouseY = drawContext.mouseY();
 		super.extractBackground(drawContext);
 		final Layer layer = Layer.BACKGROUND;
 
@@ -61,10 +58,6 @@ public class GuiIndustrialGrinder extends GuiBase<BuiltScreenHandler> {
 		drawSlot(drawContext, 126, 36, layer);
 		drawSlot(drawContext, 126, 54, layer);
 		drawSlot(drawContext, 126, 72, layer);
-
-		if (blockEntity.isShapeValid()) {
-			builder.drawHologramButton(drawContext, this, 6, 4, mouseX, mouseY, layer);
-		}
 	}
 
 	@Override
@@ -76,17 +69,9 @@ public class GuiIndustrialGrinder extends GuiBase<BuiltScreenHandler> {
 
 		builder.drawProgressBar(drawContext, this, blockEntity.getProgressScaled(100), 100, 105, 47, mouseX, mouseY, GuiBuilder.ProgressDirection.RIGHT, layer);
 		builder.drawTank(drawContext, this, 53, 25, mouseX, mouseY, blockEntity.tank.getFluidInstance(), blockEntity.tank.getFluidValueCapacity(), blockEntity.tank.isEmpty(), layer);
-		if (blockEntity.isShapeValid()) {
-			addHologramButton(6, 4, 212, layer).clickHandler(this::onClick);
-		} else {
+		if (!blockEntity.isShapeValid()) {
 			builder.drawMultiblockMissingBar(drawContext, this, layer);
-			addHologramButton(76, 56, 212, layer).clickHandler(this::onClick);
-			builder.drawHologramButton(drawContext, this, 76, 56, mouseX, mouseY, layer);
 		}
 		builder.drawMultiEnergyBar(drawContext, this, 9, 19, (int) blockEntity.getEnergy(), (int) blockEntity.getMaxStoredPower(), mouseX, mouseY, 0, layer);
-	}
-
-	public void onClick(GuiButtonExtended button, double mouseX, double mouseY) {
-		blockEntity.renderMultiblock ^= !hideGuiElements();
 	}
 }
